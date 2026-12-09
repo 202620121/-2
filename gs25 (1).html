@@ -1,0 +1,2261 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>편의점에서 살아남기 - GS25 야간 아르바이트</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      background-color: #050811;
+    }
+
+    /* 손님 뒤에서 걸어 들어오는 원근감 + 보행 반동 애니메이션 */
+    @keyframes walkInFromBack {
+      0% {
+        opacity: 0;
+        transform: translateY(-48px) scale(0.28) rotate(0deg);
+      }
+      18% {
+        opacity: 0.9;
+        transform: translateY(-40px) scale(0.42) rotate(-1.6deg);
+      }
+      38% {
+        opacity: 1;
+        transform: translateY(-29px) scale(0.58) rotate(1.5deg);
+      }
+      58% {
+        transform: translateY(-19px) scale(0.73) rotate(-1.2deg);
+      }
+      78% {
+        transform: translateY(-9px) scale(0.88) rotate(1.0deg);
+      }
+      90% {
+        transform: translateY(-3px) scale(0.96) rotate(-0.4deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0px) scale(1) rotate(0deg);
+      }
+    }
+
+    .animate-walk-in {
+      animation: walkInFromBack 1.35s cubic-bezier(0.22, 0.92, 0.35, 1) forwards;
+    }
+
+    /* 괴물 등장 & 얼굴 들이밀며 돌진하는 긴박한 추격 애니메이션 */
+    @keyframes monsterPopIn {
+      0% {
+        opacity: 0;
+        transform: translateY(45px) scale(0.75) rotate(-3deg);
+        filter: brightness(0.15) contrast(1.4) drop-shadow(0 0 36px rgba(239, 68, 68, 1));
+      }
+      55% {
+        opacity: 1;
+        transform: translateY(18px) scale(1.38) rotate(2.5deg);
+        filter: brightness(1.1) contrast(1.3) drop-shadow(0 0 38px rgba(220, 38, 38, 0.95));
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(8px) scale(1.22) rotate(0deg);
+        filter: brightness(0.98) contrast(1.25) drop-shadow(0 0 30px rgba(220, 38, 38, 0.88));
+      }
+    }
+
+    /* 화면 앞으로 불규칙하게 얼굴을 들이밀며 경련하는 추격 움직임 */
+    @keyframes monsterFaceThrust {
+      0% {
+        transform: translate(0px, 8px) scale(1.22) rotate(0deg);
+        filter: brightness(0.95) contrast(1.25) drop-shadow(0 0 28px rgba(220, 38, 38, 0.85));
+      }
+      14% {
+        transform: translate(-10px, 26px) scale(1.56) rotate(-3.2deg);
+        filter: brightness(1.12) contrast(1.42) drop-shadow(0 0 42px rgba(239, 68, 68, 1));
+      }
+      24% {
+        transform: translate(8px, 14px) scale(1.34) rotate(2.4deg);
+        filter: brightness(0.9) contrast(1.3) drop-shadow(0 0 30px rgba(220, 38, 38, 0.85));
+      }
+      42% {
+        transform: translate(12px, 38px) scale(1.78) rotate(3.8deg);
+        filter: brightness(1.18) contrast(1.5) drop-shadow(0 0 50px rgba(239, 68, 68, 1));
+      }
+      54% {
+        transform: translate(-6px, 22px) scale(1.52) rotate(-2deg);
+        filter: brightness(0.92) contrast(1.35) drop-shadow(0 0 34px rgba(220, 38, 38, 0.9));
+      }
+      72% {
+        transform: translate(-14px, 52px) scale(2.04) rotate(-4.2deg);
+        filter: brightness(1.24) contrast(1.6) drop-shadow(0 0 60px rgba(255, 40, 40, 1));
+      }
+      84% {
+        transform: translate(9px, 36px) scale(1.82) rotate(3deg);
+        filter: brightness(1.02) contrast(1.45) drop-shadow(0 0 46px rgba(239, 68, 68, 0.95));
+      }
+      100% {
+        transform: translate(0px, 68px) scale(2.28) rotate(-1.5deg);
+        filter: brightness(1.3) contrast(1.7) drop-shadow(0 0 72px rgba(255, 20, 20, 1));
+      }
+    }
+
+    /* 은신처에서도 뒤쫓아오며 어둠 속에서 스치는 그림자 위협 */
+    @keyframes monsterShadowStalk {
+      0%, 100% {
+        opacity: 0.14;
+        transform: translate(-18px, 12px) scale(0.92) rotate(-2deg);
+        filter: brightness(0.32) contrast(1.6) blur(2px) drop-shadow(0 0 24px rgba(220, 38, 38, 0.75));
+      }
+      35% {
+        opacity: 0.34;
+        transform: translate(22px, 24px) scale(1.26) rotate(3deg);
+        filter: brightness(0.48) contrast(1.8) blur(1px) drop-shadow(0 0 36px rgba(239, 68, 68, 0.95));
+      }
+      65% {
+        opacity: 0.18;
+        transform: translate(-10px, 16px) scale(1.04) rotate(-1.5deg);
+        filter: brightness(0.35) contrast(1.6) blur(2px) drop-shadow(0 0 28px rgba(220, 38, 38, 0.8));
+      }
+      85% {
+        opacity: 0.42;
+        transform: translate(14px, 32px) scale(1.38) rotate(2.5deg);
+        filter: brightness(0.55) contrast(1.9) blur(0.5px) drop-shadow(0 0 44px rgba(255, 40, 40, 1));
+      }
+    }
+
+    /* 카운터에서 붙잡혔을 때 화면 정면 얼굴 들이밀기 점프스케어 */
+    @keyframes monsterJumpscareSlam {
+      0% {
+        opacity: 1;
+        transform: translate(0px, 40px) scale(1.85) rotate(-4deg);
+        filter: brightness(1.2) contrast(1.6) drop-shadow(0 0 50px rgba(255, 0, 0, 1));
+      }
+      30% {
+        transform: translate(-14px, 85px) scale(2.65) rotate(5deg);
+        filter: brightness(1.45) contrast(1.9) drop-shadow(0 0 80px rgba(255, 0, 0, 1));
+      }
+      60% {
+        transform: translate(12px, 110px) scale(3.05) rotate(-4deg);
+        filter: brightness(1.55) contrast(2.1) drop-shadow(0 0 95px rgba(255, 0, 0, 1));
+      }
+      100% {
+        opacity: 1;
+        transform: translate(0px, 125px) scale(3.25) rotate(2deg);
+        filter: brightness(1.6) contrast(2.2) drop-shadow(0 0 110px rgba(255, 0, 0, 1));
+      }
+    }
+
+    .animate-monster-enter {
+      animation: monsterPopIn 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards, monsterFaceThrust 9.6s ease-in-out 0.34s forwards;
+    }
+
+    .animate-monster-stalk {
+      animation: monsterShadowStalk 1.85s infinite ease-in-out;
+    }
+
+    .animate-monster-jumpscare {
+      animation: monsterJumpscareSlam 0.55s cubic-bezier(0.12, 0.95, 0.25, 1) forwards !important;
+    }
+
+    /* 정전 섬광 & 화면 흔들림 & 공포 비네트 맥동 */
+    @keyframes blackoutFlash {
+      0% { opacity: 1; background-color: #000000; }
+      22% { opacity: 0.85; background-color: #450a0a; }
+      45% { opacity: 0.95; background-color: #000000; }
+      72% { opacity: 0.45; background-color: #7f1d1d; }
+      100% { opacity: 0; background-color: transparent; }
+    }
+
+    .animate-blackout-flash {
+      animation: blackoutFlash 0.65s ease-out forwards;
+    }
+
+    @keyframes shakeHard {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-7px, 4px) rotate(-0.8deg); }
+      40% { transform: translate(7px, -4px) rotate(0.8deg); }
+      60% { transform: translate(-6px, -3px) rotate(-0.5deg); }
+      80% { transform: translate(6px, 3px) rotate(0.5deg); }
+    }
+
+    @keyframes shakeSoft {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(-2.6px, 1.8px) rotate(-0.25deg); }
+      50% { transform: translate(2.6px, -1.8px) rotate(0.25deg); }
+      75% { transform: translate(-1.8px, -1.2px) rotate(-0.15deg); }
+    }
+
+    .shake-hard {
+      animation: shakeHard 0.16s infinite linear;
+    }
+
+    .shake-soft {
+      animation: shakeSoft 0.34s infinite linear;
+    }
+
+    @keyframes redPulse {
+      0%, 100% {
+        box-shadow: 0 0 12px rgba(239, 68, 68, 0.8), inset 0 0 8px rgba(239, 68, 68, 0.45);
+        transform: scale(1);
+      }
+      50% {
+        box-shadow: 0 0 26px rgba(239, 68, 68, 1), inset 0 0 14px rgba(239, 68, 68, 0.8);
+        transform: scale(1.04);
+      }
+    }
+
+    .animate-timer-pulse {
+      animation: redPulse 0.88s infinite ease-in-out;
+    }
+
+    @keyframes vignetteBreath {
+      0%, 100% { opacity: 0.72; }
+      50% { opacity: 0.96; }
+    }
+
+    .horror-vignette {
+      background: radial-gradient(circle at center, transparent 34%, rgba(135, 0, 0, 0.68) 76%, rgba(25, 0, 0, 0.96) 100%);
+      animation: vignetteBreath 1.1s infinite ease-in-out;
+    }
+
+    @keyframes bgTransitionFade {
+      0% { opacity: 0.45; }
+      100% { opacity: 1; }
+    }
+
+    .bg-fade-in {
+      animation: bgTransitionFade 0.25s ease-out;
+    }
+
+    /* 키보드 화살표 입력 시 하단 화살표 네모 박스 강조 피드백 */
+    .arrow-key-pressed {
+      background-color: #dc2626 !important;
+      border-color: #fca5a5 !important;
+      transform: scale(0.92);
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.95) !important;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-900">
+
+  <!-- =========================================================
+       1. 시작 화면 (#start-screen)
+       ========================================================= -->
+  <section id="start-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <!-- 블러 처리된 밝은 GS25 계산대 배경 -->
+    <div id="start-bg-blur" class="fixed -inset-6 bg-cover bg-center scale-105 blur-md brightness-90 transition-all duration-500"></div>
+    <div class="fixed inset-0 bg-slate-950/35"></div>
+
+    <!-- 중앙 타이틀 카드 -->
+    <div class="relative z-10 w-full max-w-lg bg-white/95 backdrop-blur-md rounded-3xl p-6 sm:p-8 text-center shadow-2xl border border-white/80">
+      <div class="inline-flex items-center gap-1.5 bg-gradient-to-r from-blue-600 to-sky-500 text-white text-xs sm:text-sm font-extrabold px-4 py-1.5 rounded-full shadow-md mb-3">
+        <span>🏪 GS25 야간 아르바이트</span>
+      </div>
+
+      <h1 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight mb-2">
+        편의점에서 살아남기
+      </h1>
+      <p class="text-sm sm:text-base text-slate-600 font-medium mb-4 break-keep">
+        평화로운 편의점 야간 근무 중… 갑자기 불이 꺼지고 정체불명의 괴물이 찾아옵니다.
+      </p>
+
+      <!-- 근무 수칙 요약 -->
+      <div class="bg-slate-100/90 border border-slate-200 rounded-2xl p-4 mb-5 text-left text-xs sm:text-sm text-slate-700 space-y-1.5 leading-relaxed">
+        <p>• <strong class="text-slate-900">일반 사람 손님</strong>: 매장 뒤편에서 걸어 들어오면 4가지 응대 중 하나를 선택하세요.</p>
+        <p>• <strong class="text-red-600">정체불명의 괴물</strong>: 불이 꺼지고 괴물이 나타나면 <strong class="text-slate-900">10초 동안</strong> 버텨야 합니다.</p>
+        <p>• <strong class="text-blue-600">하단 화살표 (◀ / ▶)</strong>: 괴물을 피해 어두운 매장 구역으로 <strong class="text-slate-900">최대 3번</strong> 이동해 숨을 수 있습니다!</p>
+      </div>
+
+      <!-- 시작하기 버튼 -->
+      <button id="start-btn" type="button"
+        class="w-full max-w-xs py-4 px-8 rounded-full text-lg sm:text-xl font-black text-amber-950 bg-gradient-to-b from-yellow-300 to-amber-400 hover:from-yellow-200 hover:to-amber-300 active:scale-95 transition-all shadow-lg shadow-amber-400/40 cursor-pointer mb-4">
+        시작하기
+      </button>
+
+      <!-- 선택 사항: 내 원본 사진 19장 자동 연결 업로더 -->
+      <div class="pt-3 border-t border-slate-200/80">
+        <button id="toggle-uploader-btn" type="button"
+          class="inline-flex items-center justify-center gap-1.5 text-xs font-bold text-slate-500 hover:text-blue-600 transition-colors cursor-pointer py-1 px-3 rounded-full hover:bg-slate-100">
+          <span>🖼️ 내 원본 사진 파일 연결하기 (19장 자동 매핑 · 선택사항)</span>
+        </button>
+
+        <div id="uploader-panel" class="hidden mt-3 bg-slate-50 border border-dashed border-blue-300 rounded-2xl p-3.5 text-left">
+          <p class="text-xs text-slate-600 mb-2 leading-relaxed break-keep">
+            기본 내장 일러스트로 바로 플레이할 수 있으며, 보유하신 원본 사진(19장)을 한꺼번에 선택하시면 파일명을 인식해 배경과 투명화된 캐릭터로 자동 교체됩니다.
+          </p>
+          <label class="flex items-center justify-center w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold rounded-xl cursor-pointer transition-colors shadow-sm">
+            <span>📁 사진 파일 여러 장 선택하기</span>
+            <input id="photo-file-input" type="file" multiple accept="image/*" class="hidden" />
+          </label>
+          <p id="upload-status-text" class="mt-2 text-[11px] font-bold text-emerald-600 text-center">
+            현재 상태: 기본 고화질 일러스트 19종 로드 완료
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       2. 상단 HUD 바 (#hud-bar)
+       ========================================================= -->
+  <header id="hud-bar" class="hidden fixed top-3 left-1/2 -translate-x-1/2 w-[96vw] max-w-5xl z-40 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 pointer-events-auto">
+      <button id="bgm-toggle-btn" type="button"
+        class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-extrabold bg-slate-900/85 text-white border border-white/20 backdrop-blur-md shadow-lg hover:bg-slate-800 transition-all cursor-pointer">
+        🎵 BGM 켜짐
+      </button>
+      <div id="zone-indicator-pill"
+        class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-extrabold bg-blue-600/90 text-white border border-blue-300/40 backdrop-blur-md shadow-lg">
+        📍 정면: 계산대 카운터
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 pointer-events-auto">
+      <div id="stats-pill"
+        class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-extrabold bg-slate-900/85 text-slate-100 border border-white/20 backdrop-blur-md shadow-lg">
+        손님 0명 · 생존 0회 · 친절 0점
+      </div>
+      <div id="moves-left-pill"
+        class="hidden px-3.5 py-2 rounded-full text-xs sm:text-sm font-extrabold bg-orange-600/95 text-white border border-orange-300/50 backdrop-blur-md shadow-lg">
+        🏃 남은 이동: 3/3회
+      </div>
+      <div id="horror-timer-pill"
+        class="hidden px-4 py-2 rounded-full text-xs sm:text-sm font-black bg-gradient-to-r from-red-600 to-rose-700 text-white border-2 border-red-200 shadow-lg animate-timer-pulse">
+        ⚠️ 생존 남은 시간: 10.0초
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       3. 메인 플레이 화면 (#play-screen)
+       ========================================================= -->
+  <main id="play-screen" class="hidden fixed inset-0 z-10 overflow-hidden bg-slate-950">
+    <!-- 배경 이미지 레이어 (1번 밝은 카운터 / 2번 어두운 카운터 / 3~8번 은신처) -->
+    <div id="store-bg-layer" class="absolute inset-0 w-full h-full bg-cover bg-center transition-all duration-300"></div>
+
+    <!-- 손님 / 괴물 캐릭터 무대 -->
+    <div id="visitor-stage"
+      class="fixed left-1/2 bottom-[14vh] sm:bottom-[12vh] -translate-x-1/2 w-[82vw] max-w-[430px] h-[64vh] max-h-[520px] flex items-end justify-center z-20 pointer-events-none transition-all duration-300">
+      <img id="visitor-img" src="" alt="방문객"
+        class="w-full h-full object-contain object-bottom origin-bottom drop-shadow-[0_14px_24px_rgba(0,0,0,0.45)]" />
+    </div>
+
+    <!-- 정전 돌입 섬광 오버레이 & 공포 효과 비네트 & 상단 알림 배너 -->
+    <div id="blackout-flash-overlay" class="hidden fixed inset-0 z-30 pointer-events-none"></div>
+    <div id="horror-vignette" class="hidden fixed inset-0 z-25 pointer-events-none horror-vignette"></div>
+
+    <div id="roar-banner"
+      class="hidden fixed top-16 sm:top-18 left-1/2 -translate-x-1/2 z-35 bg-gradient-to-r from-red-700 to-red-950 text-white border-2 border-red-400 px-6 py-2 rounded-full text-base sm:text-xl font-black tracking-wide shadow-2xl pointer-events-none whitespace-nowrap">
+      으어어엉~!
+    </div>
+
+    <div id="hiding-status-banner"
+      class="hidden fixed top-16 sm:top-18 left-1/2 -translate-x-1/2 z-35 bg-slate-900/95 text-yellow-300 border border-yellow-400 px-5 py-2 rounded-full text-xs sm:text-sm font-extrabold shadow-xl pointer-events-none whitespace-nowrap">
+      🙈 은신 중! 숨을 죽이고 0.0초까지 버티세요…
+    </div>
+
+    <div id="relief-banner"
+      class="hidden fixed top-16 sm:top-18 left-1/2 -translate-x-1/2 z-35 bg-emerald-600/95 text-white border border-emerald-200 px-5 py-2 rounded-full text-xs sm:text-sm font-extrabold shadow-xl pointer-events-none whitespace-nowrap">
+      휴… 무사히 넘겼다!
+    </div>
+
+    <!-- 대화창 & 4지선다 응대 선택지 -->
+    <section id="dialogue-container"
+      class="fixed left-1/2 bottom-[88px] sm:bottom-[94px] -translate-x-1/2 w-[94vw] max-w-3xl z-30 flex flex-col gap-2.5">
+      <div id="speech-box"
+        class="bg-white/95 backdrop-blur-md rounded-2xl p-4 sm:p-5 shadow-2xl border border-white/80 transition-colors duration-300">
+        <div class="flex items-center justify-between mb-1.5">
+          <span id="speaker-name"
+            class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-blue-700 bg-blue-50 px-3 py-1 rounded-full">
+            손님
+          </span>
+          <span id="mood-tag" class="text-xs font-bold text-slate-500">
+            야간 근무
+          </span>
+        </div>
+        <p id="speech-text" class="text-sm sm:text-base font-bold text-slate-900 leading-relaxed break-keep">
+          어서 오세요! GS25입니다.
+        </p>
+      </div>
+
+      <!-- 일반 손님 전용 4가지 선택지 -->
+      <div id="choices-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+
+      <!-- 응대 완료 / 생존 완료 후 다음 손님 버튼 -->
+      <div id="next-customer-wrap" class="hidden flex justify-end">
+        <button id="next-customer-btn" type="button"
+          class="px-5 py-3 rounded-2xl text-sm font-extrabold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 shadow-lg shadow-blue-600/40 active:scale-95 transition-all cursor-pointer">
+          다음 손님 맞이하기 ▶
+        </button>
+      </div>
+    </section>
+
+    <!-- 배경 하단 왼쪽/오른쪽 화살표 네모 박스 2개 (◀ / ▶) -->
+    <nav id="nav-arrows-bar" aria-label="괴물 회피 이동"
+      class="fixed bottom-3 left-1/2 -translate-x-1/2 w-[94vw] max-w-md z-40 flex items-center justify-between pointer-events-none">
+      <div class="flex flex-col items-center gap-0.5 pointer-events-auto">
+        <button id="arrow-left-btn" type="button" disabled title="왼쪽 구역으로 피하기 (←)"
+          class="w-14 h-14 rounded-2xl bg-slate-900/90 text-white border-2 border-white/30 text-xl font-black flex items-center justify-center shadow-xl backdrop-blur-md hover:bg-red-600 hover:border-red-300 active:scale-95 disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer">
+          ◀
+        </button>
+        <span class="text-[11px] font-bold text-white drop-shadow">왼쪽 이동</span>
+      </div>
+
+      <div class="flex flex-col items-center justify-center px-3.5 py-2 rounded-2xl bg-slate-900/80 border border-white/15 backdrop-blur-md pointer-events-auto text-center">
+        <span id="nav-status-title" class="text-xs font-extrabold text-white">카운터 근무 중</span>
+        <span id="nav-status-sub" class="text-[11px] font-semibold text-slate-300">괴물 등장 시 회피 이동 활성</span>
+      </div>
+
+      <div class="flex flex-col items-center gap-0.5 pointer-events-auto">
+        <button id="arrow-right-btn" type="button" disabled title="오른쪽 구역으로 피하기 (→)"
+          class="w-14 h-14 rounded-2xl bg-slate-900/90 text-white border-2 border-white/30 text-xl font-black flex items-center justify-center shadow-xl backdrop-blur-md hover:bg-red-600 hover:border-red-300 active:scale-95 disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer">
+          ▶
+        </button>
+        <span class="text-[11px] font-bold text-white drop-shadow">오른쪽 이동</span>
+      </div>
+    </nav>
+  </main>
+
+  <!-- =========================================================
+       4. 게임 오버 모달 (#gameover-modal)
+       ========================================================= -->
+  <section id="gameover-modal" class="hidden fixed inset-0 z-50 bg-red-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-slate-950 border-2 border-red-500 rounded-3xl p-7 text-center text-red-100 shadow-2xl shadow-red-600/40">
+      <div class="inline-block bg-red-900 text-red-200 text-xs font-extrabold px-3.5 py-1 rounded-full mb-3">
+        💀 야간 근무 실패
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-black text-white mb-2">
+        괴물에게 붙잡혔습니다…
+      </h2>
+      <p class="text-sm text-red-300 leading-relaxed mb-5 break-keep">
+        계산대 앞에서 움직이지 않고 서 있다가 어둠 속 괴물에게 들키고 말았습니다.<br />
+        괴물이 등장하면 하단 화살표(<strong class="text-yellow-300">◀ / ▶</strong>)를 눌러 매장 구석으로 피신하세요!
+      </p>
+      <div id="gameover-stats" class="bg-black/50 border border-red-500/30 rounded-2xl p-3.5 mb-6 text-sm font-extrabold text-yellow-300">
+        손님 0명 · 생존 0회 · 친절 0점
+      </div>
+      <button id="retry-btn" type="button"
+        class="w-full max-w-xs py-3.5 px-6 rounded-full text-base font-black text-white bg-gradient-to-r from-red-600 to-rose-700 hover:from-red-500 hover:to-rose-600 shadow-lg shadow-red-600/40 active:scale-95 transition-all cursor-pointer">
+        다시 도전하기
+      </button>
+    </div>
+  </section>
+
+  <!-- 유튜브 BGM 전용 숨김 플레이어 (일반 손님 / 괴물 회피) -->
+  <div aria-hidden="true" style="position:fixed;left:-9999px;top:0;width:200px;height:200px;opacity:0.01;pointer-events:none;overflow:hidden;">
+    <div id="yt-bgm-normal"></div>
+    <div id="yt-bgm-monster"></div>
+  </div>
+
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script>
+    /* =====================================================================
+       1. 기본 내장 SVG 일러스트 데이터 (배경 8종 · 손님 6명 · 괴물 5종)
+       ===================================================================== */
+    function svgToDataUri(svg) {
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg.trim());
+    }
+
+    const BUILTIN_BACKGROUNDS = {
+      brightCounter: svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
+          <defs>
+            <linearGradient id="wallBright" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f8fafc"/>
+              <stop offset="100%" stop-color="#e2e8f0"/>
+            </linearGradient>
+            <linearGradient id="floorBright" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#cbd5e1"/>
+              <stop offset="100%" stop-color="#94a3b8"/>
+            </linearGradient>
+            <linearGradient id="counterTop" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="100%" stop-color="#dbeafe"/>
+            </linearGradient>
+          </defs>
+          <rect width="1280" height="470" fill="url(#wallBright)"/>
+          <rect y="470" width="1280" height="250" fill="url(#floorBright)"/>
+          <!-- 천장 형광등 -->
+          <rect x="220" y="28" width="260" height="18" rx="9" fill="#ffffff" stroke="#bae6fd" stroke-width="3"/>
+          <rect x="800" y="28" width="260" height="18" rx="9" fill="#ffffff" stroke="#bae6fd" stroke-width="3"/>
+          <!-- 왼쪽 자동문 & 야간 거리 -->
+          <rect x="45" y="95" width="250" height="365" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="6"/>
+          <rect x="60" y="110" width="105" height="335" fill="#0f172a"/>
+          <rect x="175" y="110" width="105" height="335" fill="#0f172a"/>
+          <circle cx="112" cy="165" r="14" fill="#fde047" opacity="0.75"/>
+          <rect x="210" y="220" width="52" height="110" fill="#1e3a8a" opacity="0.5"/>
+          <!-- 정면 음료 냉장고 -->
+          <rect x="350" y="110" width="580" height="340" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="6"/>
+          <line x1="543" y1="110" x2="543" y2="450" stroke="#0284c7" stroke-width="5"/>
+          <line x1="736" y1="110" x2="736" y2="450" stroke="#0284c7" stroke-width="5"/>
+          <g fill="#38bdf8" opacity="0.75">
+            <rect x="372" y="145" width="148" height="22" rx="4"/>
+            <rect x="372" y="215" width="148" height="22" rx="4"/>
+            <rect x="372" y="285" width="148" height="22" rx="4"/>
+            <rect x="565" y="145" width="148" height="22" rx="4" fill="#facc15"/>
+            <rect x="565" y="215" width="148" height="22" rx="4" fill="#fb7185"/>
+            <rect x="565" y="285" width="148" height="22" rx="4" fill="#34d399"/>
+            <rect x="758" y="145" width="148" height="22" rx="4"/>
+            <rect x="758" y="215" width="148" height="22" rx="4" fill="#a78bfa"/>
+            <rect x="758" y="285" width="148" height="22" rx="4" fill="#fb923c"/>
+          </g>
+          <!-- GS25 간판 -->
+          <rect x="980" y="75" width="230" height="68" rx="14" fill="#0054a6"/>
+          <text x="1095" y="121" font-family="Arial, sans-serif" font-size="38" font-weight="900" fill="#ffffff" text-anchor="middle">GS<tspan fill="#38bdf8">25</tspan></text>
+          <!-- 계산대 카운터 & POS -->
+          <rect x="0" y="545" width="1280" height="175" fill="url(#counterTop)" stroke="#93c5fd" stroke-width="4"/>
+          <rect x="0" y="545" width="1280" height="18" fill="#0284c7"/>
+          <rect x="70" y="435" width="165" height="115" rx="12" fill="#1e293b"/>
+          <rect x="84" y="448" width="137" height="82" rx="6" fill="#38bdf8"/>
+          <rect x="132" y="545" width="42" height="22" fill="#334155"/>
+        </svg>
+      `),
+      darkCounter: svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
+          <rect width="1280" height="470" fill="#060913"/>
+          <rect y="470" width="1280" height="250" fill="#03050a"/>
+          <rect x="45" y="95" width="250" height="365" rx="8" fill="#02040a" stroke="#1e293b" stroke-width="5"/>
+          <rect x="350" y="110" width="580" height="340" rx="10" fill="#091122" stroke="#1e293b" stroke-width="5"/>
+          <rect x="980" y="75" width="230" height="68" rx="14" fill="#0a192f" stroke="#1e3a8a" stroke-width="2"/>
+          <text x="1095" y="121" font-family="Arial, sans-serif" font-size="38" font-weight="900" fill="#334155" text-anchor="middle">GS25</text>
+          <rect x="0" y="545" width="1280" height="175" fill="#0b1120" stroke="#1e293b" stroke-width="3"/>
+          <rect x="0" y="545" width="1280" height="14" fill="#1e293b"/>
+          <rect x="70" y="435" width="165" height="115" rx="12" fill="#020617" stroke="#334155" stroke-width="2"/>
+        </svg>
+      `),
+      hide1: svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
+          <rect width="1280" height="720" fill="#050811"/>
+          <polygon points="0,0 380,140 380,580 0,720" fill="#0f172a" stroke="#1e293b" stroke-width="4"/>
+          <polygon points="1280,0 900,140 900,580 1280,720" fill="#0f172a" stroke="#1e293b" stroke-width="4"/>
+          <rect x="420" y="150" width="440" height="410" rx="8" fill="#091326" stroke="#1d4ed8" stroke-width="3" opacity="0.65"/>
+          <text x="640" y="115" font-family="sans-serif" font-size="28" font-weight="900" fill="#1e3a8a" text-anchor="middle">GS25 SNACK AISLE</text>
+        </svg>
+      `),
+      hide2: svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
+          <rect width="1280" height="720" fill="#040710"/>
+          <rect x="520" y="80" width="700" height="460" rx="12" fill="#070d1c" stroke="#1e293b" stroke-width="6"/>
+          <rect x="120" y="250" width="260" height="150" rx="10" fill="#0f172a" stroke="#334155" stroke-width="3"/>
+          <ellipse cx="320" cy="520" rx="150" ry="42" fill="#111827" stroke="#1f2937" stroke-width="3"/>
+          <ellipse cx="760" cy="530" rx="165" ry="46" fill="#111827" stroke="#1f2937" stroke-width="3"/>
+        </svg>
+      `),
+      hide3: svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
+          <rect width="1280" height="720" fill="#060913"/>
+          <rect x="470" y="160" width="230" height="390" rx="6" fill="#0f172a" stroke="#334155" stroke-width="5"/>
+          <rect x="595" y="220" width="60" height="110" fill="#020617" stroke="#475569" stroke-width="2"/>
+          <circle cx="672" cy="365" r="9" fill="#64748b"/>
+          <rect x="40" y="110" width="320" height="480" rx="8" fill="#081226" stroke="#1e3a8a" stroke-width="4"/>
+          <rect x="930" y="240" width="290" height="340" rx="8" fill="#0f172a" stroke="#1e293b" stroke-width="4"/>
+        </svg>
+      `),
+      hide4: svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
+          <rect width="1280" height="720" fill="#03050c"/>
+          <rect x="460" y="110" width="360" height="490" fill="#090f1e" stroke="#1e293b" stroke-width="6"/>
+          <rect x="815" y="95" width="145" height="520" fill="#111827" stroke="#334155" stroke-width="4"/>
+          <rect x="45" y="180" width="280" height="160" rx="6" fill="#1e1b18" stroke="#44403c" stroke-width="3"/>
+          <rect x="45" y="365" width="280" height="180" rx="6" fill="#1e1b18" stroke="#44403c" stroke-width="3"/>
+        </svg>
+      `),
+      hide5: svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
+          <rect width="1280" height="720" fill="#050812"/>
+          <rect x="590" y="360" width="440" height="190" rx="14" fill="#0f172a" stroke="#334155" stroke-width="5"/>
+          <line x1="810" y1="360" x2="810" y2="550" stroke="#1e293b" stroke-width="4"/>
+          <rect x="60" y="250" width="240" height="290" rx="10" fill="#0b1120" stroke="#1e293b" stroke-width="4"/>
+          <rect x="920" y="150" width="290" height="390" rx="8" fill="#081226" stroke="#1e3a8a" stroke-width="3"/>
+        </svg>
+      `),
+      hide6: svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
+          <rect width="1280" height="720" fill="#040711"/>
+          <rect x="890" y="90" width="350" height="450" rx="8" fill="#060c1a" stroke="#1e293b" stroke-width="5"/>
+          <circle cx="845" cy="155" r="34" fill="#1e293b" stroke="#475569" stroke-width="4"/>
+          <rect x="50" y="130" width="250" height="470" rx="8" fill="#0f172a" stroke="#1e293b" stroke-width="4"/>
+          <rect x="600" y="170" width="210" height="410" rx="8" fill="#0f172a" stroke="#1e293b" stroke-width="4"/>
+        </svg>
+      `)
+    };
+
+    const BUILTIN_HUMANS = {
+      girl: svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 520">
+          <path d="M115 115 C105 210 105 290 120 340 L240 340 C255 290 255 210 245 115 Z" fill="#292524"/>
+          <rect x="148" y="370" width="24" height="110" rx="10" fill="#fde6d8"/>
+          <rect x="188" y="370" width="24" height="110" rx="10" fill="#fde6d8"/>
+          <rect x="140" y="472" width="36" height="24" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
+          <rect x="184" y="472" width="36" height="24" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
+          <polygon points="130,305 230,305 244,375 116,375" fill="#334155"/>
+          <rect x="122" y="175" width="116" height="138" rx="18" fill="#1e293b"/>
+          <rect x="158" y="178" width="44" height="132" fill="#ffffff"/>
+          <polygon points="180,192 164,210 180,204 196,210" fill="#991b1b"/>
+          <circle cx="180" cy="122" r="46" fill="#fde6d8"/>
+          <path d="M132 122 C132 72 228 72 228 122 C215 102 145 102 132 122 Z" fill="#292524"/>
+          <circle cx="163" cy="126" r="5" fill="#1c1917"/>
+          <circle cx="197" cy="126" r="5" fill="#1c1917"/>
+          <path d="M173 144 Q180 150 187 144" stroke="#e11d48" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </svg>
+      `),
+      businessman: svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 520">
+          <rect x="138" y="325" width="36" height="155" rx="8" fill="#334155"/>
+          <rect x="186" y="325" width="36" height="155" rx="8" fill="#334155"/>
+          <rect x="132" y="472" width="44" height="24" rx="8" fill="#0f172a"/>
+          <rect x="184" y="472" width="44" height="24" rx="8" fill="#0f172a"/>
+          <rect x="115" y="168" width="130" height="165" rx="18" fill="#475569"/>
+          <polygon points="162,168 198,168 188,265 172,265" fill="#e2e8f0"/>
+          <polygon points="175,176 185,176 188,245 180,256 172,245" fill="#1d4ed8"/>
+          <circle cx="180" cy="116" r="44" fill="#f5d0c5"/>
+          <path d="M136 110 C138 68 222 68 224 110 C205 92 155 92 136 110 Z" fill="#3f3f46"/>
+          <rect x="150" y="112" width="24" height="14" rx="4" fill="none" stroke="#18181b" stroke-width="3"/>
+          <rect x="186" y="112" width="24" height="14" rx="4" fill="none" stroke="#18181b" stroke-width="3"/>
+          <line x1="174" y1="118" x2="186" y2="118" stroke="#18181b" stroke-width="3"/>
+          <line x1="171" y1="142" x2="189" y2="142" stroke="#78350f" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      `),
+      woman: svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 520">
+          <rect x="142" y="330" width="32" height="145" rx="8" fill="#3f3f46"/>
+          <rect x="186" y="330" width="32" height="145" rx="8" fill="#3f3f46"/>
+          <rect x="136" y="470" width="40" height="24" rx="10" fill="#d6d3d1"/>
+          <rect x="184" y="470" width="40" height="24" rx="10" fill="#d6d3d1"/>
+          <rect x="118" y="172" width="124" height="162" rx="22" fill="#7e5a75"/>
+          <rect x="162" y="175" width="36" height="155" fill="#fbcfe8" opacity="0.65"/>
+          <path d="M92 315 L134 315 L140 385 L86 385 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
+          <circle cx="113" cy="352" r="14" fill="#a855f7" opacity="0.7"/>
+          <circle cx="180" cy="118" r="44" fill="#f7d6c8"/>
+          <path d="M130 120 C125 65 235 65 230 120 C215 95 145 95 130 120 Z" fill="#44403c"/>
+          <circle cx="163" cy="120" r="4.5" fill="#1c1917"/>
+          <circle cx="197" cy="120" r="4.5" fill="#1c1917"/>
+          <path d="M172 140 Q180 146 188 140" stroke="#be185d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </svg>
+      `),
+      grandma: svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 520">
+          <rect x="145" y="340" width="30" height="135" rx="8" fill="#44403c"/>
+          <rect x="185" y="340" width="30" height="135" rx="8" fill="#44403c"/>
+          <rect x="140" y="470" width="38" height="24" rx="10" fill="#881337"/>
+          <rect x="182" y="470" width="38" height="24" rx="10" fill="#881337"/>
+          <rect x="122" y="185" width="116" height="160" rx="24" fill="#9f1239"/>
+          <circle cx="180" cy="132" r="43" fill="#f8d8cb"/>
+          <circle cx="180" cy="95" r="38" fill="#9ca3af"/>
+          <circle cx="145" cy="112" r="22" fill="#9ca3af"/>
+          <circle cx="215" cy="112" r="22" fill="#9ca3af"/>
+          <path d="M156 132 Q164 126 172 132" stroke="#1c1917" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M188 132 Q196 126 204 132" stroke="#1c1917" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M170 150 Q180 159 190 150" stroke="#be123c" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </svg>
+      `),
+      momAndKid: svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 520">
+          <!-- 엄마 -->
+          <rect x="115" y="325" width="32" height="150" rx="8" fill="#334155"/>
+          <rect x="155" y="325" width="32" height="150" rx="8" fill="#334155"/>
+          <rect x="98" y="170" width="106" height="160" rx="22" fill="#e7d5c5"/>
+          <circle cx="151" cy="118" r="42" fill="#fde6d8"/>
+          <path d="M108 118 C108 68 194 68 194 118 C178 96 124 96 108 118 Z" fill="#44403c"/>
+          <path d="M135 120 Q142 114 149 120" stroke="#1c1917" stroke-width="3" fill="none"/>
+          <path d="M155 120 Q162 114 169 120" stroke="#1c1917" stroke-width="3" fill="none"/>
+          <path d="M143 138 Q151 146 159 138" stroke="#e11d48" stroke-width="3" fill="none"/>
+          <!-- 아이 -->
+          <rect x="242" y="385" width="24" height="90" rx="8" fill="#93c5fd"/>
+          <rect x="274" y="385" width="24" height="90" rx="8" fill="#93c5fd"/>
+          <rect x="232" y="285" width="76" height="105" rx="18" fill="#fce7f3"/>
+          <circle cx="270" cy="244" r="34" fill="#fde6d8"/>
+          <path d="M236 242 C236 205 304 205 304 242 Z" fill="#292524"/>
+          <circle cx="258" cy="246" r="4" fill="#1c1917"/>
+          <circle cx="282" cy="246" r="4" fill="#1c1917"/>
+          <path d="M262 260 Q270 268 278 260" stroke="#f43f5e" stroke-width="3" fill="none"/>
+          <!-- 토끼 인형 -->
+          <ellipse cx="298" cy="332" rx="14" ry="20" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+          <ellipse cx="292" cy="306" rx="4" ry="12" fill="#ffffff"/>
+          <ellipse cx="304" cy="306" rx="4" ry="12" fill="#ffffff"/>
+        </svg>
+      `),
+      boy: svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 520">
+          <rect x="145" y="355" width="24" height="120" rx="8" fill="#fde6d8"/>
+          <rect x="191" y="355" width="24" height="120" rx="8" fill="#fde6d8"/>
+          <rect x="138" y="470" width="38" height="24" rx="10" fill="#cbd5e1"/>
+          <rect x="184" y="470" width="38" height="24" rx="10" fill="#cbd5e1"/>
+          <rect x="136" y="305" width="88" height="62" rx="10" fill="#1e293b"/>
+          <rect x="122" y="178" width="116" height="138" rx="24" fill="#cbd5e1"/>
+          <rect x="152" y="246" width="56" height="44" rx="10" fill="#94a3b8"/>
+          <circle cx="180" cy="126" r="44" fill="#fde6d8"/>
+          <path d="M134 124 C132 72 228 72 226 124 L212 106 L195 118 L180 104 L165 118 L148 106 Z" fill="#1c1917"/>
+          <circle cx="163" cy="128" r="5.5" fill="#1c1917"/>
+          <circle cx="197" cy="128" r="5.5" fill="#1c1917"/>
+          <path d="M170 146 Q180 156 190 146 Z" fill="#f43f5e"/>
+        </svg>
+      `)
+    };
+
+    const BUILTIN_MONSTERS = {
+      m1: svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 520">
+          <path d="M110 490 L135 310 L90 210 L155 150 L210 95 L265 150 L330 210 L285 310 L310 490 L245 490 L210 365 L175 490 Z" fill="#1f2d24" stroke="#052e16" stroke-width="6"/>
+          <ellipse cx="210" cy="155" rx="64" ry="74" fill="#29382e"/>
+          <circle cx="182" cy="135" r="10" fill="#facc15"/>
+          <circle cx="238" cy="135" r="10" fill="#facc15"/>
+          <circle cx="168" cy="154" r="6" fill="#ef4444"/>
+          <circle cx="252" cy="154" r="6" fill="#ef4444"/>
+          <ellipse cx="210" cy="192" rx="34" ry="44" fill="#450a0a"/>
+          <polygon points="184,164 192,192 200,164 210,196 220,164 228,192 236,164" fill="#f8fafc"/>
+        </svg>
+      `),
+      m2: svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 520">
+          <path d="M125 490 L145 300 L95 220 L165 140 L210 90 L255 140 L325 220 L275 300 L295 490 Z" fill="#2e1a36" stroke="#1e1b4b" stroke-width="6"/>
+          <ellipse cx="210" cy="150" rx="58" ry="68" fill="#3b2345"/>
+          <path d="M170 185 Q150 245 162 280 M190 190 Q185 255 196 290 M210 192 Q215 260 206 295 M232 190 Q245 250 236 285 M250 185 Q272 240 260 275" stroke="#a855f7" stroke-width="8" fill="none" stroke-linecap="round"/>
+          <ellipse cx="210" cy="166" rx="28" ry="22" fill="#090d16"/>
+        </svg>
+      `),
+      m3: svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 520">
+          <path d="M120 490 L145 295 L85 195 L155 145 L265 145 L335 195 L275 295 L300 490 Z" fill="#27272a" stroke="#09090b" stroke-width="6"/>
+          <ellipse cx="210" cy="155" rx="68" ry="62" fill="#3f3f46"/>
+          <circle cx="180" cy="145" r="26" fill="#dc2626" stroke="#fca5a5" stroke-width="3"/>
+          <circle cx="240" cy="145" r="26" fill="#dc2626" stroke="#fca5a5" stroke-width="3"/>
+          <path d="M174 196 L246 196 L236 224 L184 224 Z" fill="#09090b"/>
+          <polygon points="182,196 190,214 198,196 210,216 222,196 230,214 238,196" fill="#ffffff"/>
+        </svg>
+      `),
+      m4: svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 520">
+          <path d="M140 495 L155 295 L110 215 L165 150 L255 150 L310 215 L265 295 L280 495 Z" fill="#1e2923" stroke="#090d0b" stroke-width="6"/>
+          <ellipse cx="210" cy="142" rx="54" ry="64" fill="#cbd5e1"/>
+          <circle cx="188" cy="136" r="14" fill="#09090b"/>
+          <circle cx="232" cy="136" r="14" fill="#09090b"/>
+          <circle cx="188" cy="136" r="4" fill="#ef4444"/>
+          <circle cx="232" cy="136" r="4" fill="#ef4444"/>
+          <rect x="184" y="172" width="52" height="34" rx="8" fill="#09090b"/>
+        </svg>
+      `),
+      m5: svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 520">
+          <path d="M130 495 L150 295 L100 210 L165 145 L255 145 L320 210 L270 295 L290 495 Z" fill="#450a0a" stroke="#1c0404" stroke-width="6"/>
+          <ellipse cx="210" cy="145" rx="56" ry="66" fill="#7f1d1d"/>
+          <circle cx="188" cy="136" r="13" fill="#09090b"/>
+          <circle cx="232" cy="136" r="13" fill="#09090b"/>
+          <ellipse cx="210" cy="182" rx="26" ry="30" fill="#09090b"/>
+          <polygon points="188,162 196,184 204,162 212,184 220,162 228,184" fill="#fef2f2"/>
+        </svg>
+      `)
+    };
+
+    const ASSETS = {
+      normalCounter: BUILTIN_BACKGROUNDS.brightCounter,
+      monsterLocations: [
+        {
+          key: "AA0E81E6",
+          label: "⚠️ 정전: 계산대 카운터 (노출됨)",
+          isExposedCounter: true,
+          src: BUILTIN_BACKGROUNDS.darkCounter
+        },
+        {
+          key: "8CECBC39",
+          label: "🙈 은신처 1: 어두운 과자·음료 통로",
+          isExposedCounter: false,
+          src: BUILTIN_BACKGROUNDS.hide1
+        },
+        {
+          key: "978C8CBA",
+          label: "🙈 은신처 2: 창가 취식 테이블 구석",
+          isExposedCounter: false,
+          src: BUILTIN_BACKGROUNDS.hide2
+        },
+        {
+          key: "1EFB3E15",
+          label: "🙈 은신처 3: 냉장고 옆 창고 문 앞",
+          isExposedCounter: false,
+          src: BUILTIN_BACKGROUNDS.hide3
+        },
+        {
+          key: "736EF97D",
+          label: "🙈 은신처 4: 어두운 물류 창고 안쪽",
+          isExposedCounter: false,
+          src: BUILTIN_BACKGROUNDS.hide4
+        },
+        {
+          key: "16793A16",
+          label: "🙈 은신처 5: 중앙 냉동고 뒤편 사각지대",
+          isExposedCounter: false,
+          src: BUILTIN_BACKGROUNDS.hide5
+        },
+        {
+          key: "457C9594",
+          label: "🙈 은신처 6: 반사경 아래 진열대 뒤",
+          isExposedCounter: false,
+          src: BUILTIN_BACKGROUNDS.hide6
+        }
+      ]
+    };
+
+    /* =====================================================================
+       2. 오디오 엔진 (유튜브 BGM 전환 + Web Audio API 효과음)
+       ===================================================================== */
+    const YT_BGM_IDS = {
+      normal: "lwEfBOC4VCc",  // 일반 손님 응대 BGM
+      monster: "ZRx7y61DNGA"  // 괴물 등장 및 회피 BGM
+    };
+
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.bgmEnabled = true;
+        this.isHorror = false;
+        this.desiredPlaying = false;
+        this.loopTimer = null;
+        this.step = 0;
+
+        this.ytNormal = null;
+        this.ytHorror = null;
+        this.ytNormalReady = false;
+        this.ytHorrorReady = false;
+        this.ytNormalError = false;
+        this.ytHorrorError = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+        this.initYouTubePlayers();
+      }
+
+      initYouTubePlayers() {
+        if (!window.YT || !window.YT.Player) return;
+
+        if (!this.ytNormal) {
+          this.ytNormal = new window.YT.Player("yt-bgm-normal", {
+            height: "200",
+            width: "200",
+            videoId: YT_BGM_IDS.normal,
+            playerVars: {
+              autoplay: 0,
+              controls: 0,
+              loop: 1,
+              playlist: YT_BGM_IDS.normal,
+              playsinline: 1,
+              rel: 0
+            },
+            events: {
+              onReady: () => {
+                this.ytNormalReady = true;
+                this.syncYouTubeBgm();
+              },
+              onStateChange: (e) => {
+                if (e.data === window.YT.PlayerState.ENDED && this.bgmEnabled && this.desiredPlaying && !this.isHorror) {
+                  e.target.seekTo(0);
+                  e.target.playVideo();
+                }
+              },
+              onError: () => {
+                this.ytNormalError = true;
+                this.syncYouTubeBgm();
+              }
+            }
+          });
+        }
+
+        if (!this.ytHorror) {
+          this.ytHorror = new window.YT.Player("yt-bgm-monster", {
+            height: "200",
+            width: "200",
+            videoId: YT_BGM_IDS.monster,
+            playerVars: {
+              autoplay: 0,
+              controls: 0,
+              loop: 1,
+              playlist: YT_BGM_IDS.monster,
+              playsinline: 1,
+              rel: 0
+            },
+            events: {
+              onReady: () => {
+                this.ytHorrorReady = true;
+                this.syncYouTubeBgm();
+              },
+              onStateChange: (e) => {
+                if (e.data === window.YT.PlayerState.ENDED && this.bgmEnabled && this.desiredPlaying && this.isHorror) {
+                  e.target.seekTo(0);
+                  e.target.playVideo();
+                }
+              },
+              onError: () => {
+                this.ytHorrorError = true;
+                this.syncYouTubeBgm();
+              }
+            }
+          });
+        }
+      }
+
+      toggleBgm() {
+        this.bgmEnabled = !this.bgmEnabled;
+        if (this.bgmEnabled) {
+          this.init();
+          this.desiredPlaying = true;
+          this.syncYouTubeBgm();
+        } else {
+          this.desiredPlaying = false;
+          this.stopLoop();
+        }
+        return this.bgmEnabled;
+      }
+
+      setMode(isHorror) {
+        this.isHorror = isHorror;
+        this.step = 0;
+        this.desiredPlaying = this.bgmEnabled;
+        if (this.bgmEnabled) {
+          this.init();
+          this.syncYouTubeBgm();
+        } else {
+          this.stopLoop();
+        }
+      }
+
+      stopFallbackLoop() {
+        if (this.loopTimer) {
+          clearInterval(this.loopTimer);
+          this.loopTimer = null;
+        }
+      }
+
+      stopLoop() {
+        this.desiredPlaying = false;
+        this.stopFallbackLoop();
+        try {
+          if (this.ytNormalReady && this.ytNormal && typeof this.ytNormal.pauseVideo === "function") {
+            this.ytNormal.pauseVideo();
+          }
+          if (this.ytHorrorReady && this.ytHorror && typeof this.ytHorror.pauseVideo === "function") {
+            this.ytHorror.pauseVideo();
+          }
+        } catch (_) {}
+      }
+
+      syncYouTubeBgm() {
+        if (!this.bgmEnabled || !this.desiredPlaying) {
+          this.stopLoop();
+          return;
+        }
+
+        const useFallback = this.isHorror ? this.ytHorrorError : this.ytNormalError;
+        if (useFallback) {
+          this.startFallbackLoop();
+          return;
+        }
+
+        this.stopFallbackLoop();
+
+        try {
+          if (this.isHorror) {
+            if (this.ytNormalReady && this.ytNormal && typeof this.ytNormal.pauseVideo === "function") {
+              this.ytNormal.pauseVideo();
+            }
+            if (this.ytHorrorReady && this.ytHorror && typeof this.ytHorror.playVideo === "function") {
+              if (typeof this.ytHorror.unMute === "function") this.ytHorror.unMute();
+              if (typeof this.ytHorror.setVolume === "function") this.ytHorror.setVolume(85);
+              this.ytHorror.playVideo();
+            }
+          } else {
+            if (this.ytHorrorReady && this.ytHorror && typeof this.ytHorror.pauseVideo === "function") {
+              this.ytHorror.pauseVideo();
+            }
+            if (this.ytNormalReady && this.ytNormal && typeof this.ytNormal.playVideo === "function") {
+              if (typeof this.ytNormal.unMute === "function") this.ytNormal.unMute();
+              if (typeof this.ytNormal.setVolume === "function") this.ytNormal.setVolume(75);
+              this.ytNormal.playVideo();
+            }
+          }
+        } catch (_) {}
+      }
+
+      startFallbackLoop() {
+        this.stopFallbackLoop();
+        if (!this.bgmEnabled) return;
+        this.init();
+
+        const intervalMs = this.isHorror ? 310 : 660;
+        this.loopTimer = setInterval(() => {
+          if (!this.bgmEnabled || !this.ctx) return;
+          if (this.isHorror) {
+            this.playHorrorBeat(this.step++);
+          } else {
+            this.playPeacefulChime(this.step++);
+          }
+        }, intervalMs);
+      }
+
+      playPeacefulChime(step) {
+        const notes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.0, 783.99];
+        const freq = notes[step % notes.length];
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.04, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.55);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.58);
+      }
+
+      playHorrorBeat(step) {
+        const now = this.ctx.currentTime;
+        // 쿵-쿵! 다급한 심장박동 + 묵직한 추격 발소리
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        const isDoubleBeat = step % 2 === 1;
+        osc.type = isDoubleBeat ? "sawtooth" : "triangle";
+        osc.frequency.setValueAtTime(isDoubleBeat ? 76 : 62, now);
+        osc.frequency.exponentialRampToValueAtTime(24, now + 0.24);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(isDoubleBeat ? 0.15 : 0.12, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.28);
+
+        // 간헐적 기괴한 숨소리/긁는 소리
+        if (step % 4 === 3) {
+          const screech = this.ctx.createOscillator();
+          const sGain = this.ctx.createGain();
+          screech.type = "sawtooth";
+          screech.frequency.setValueAtTime(340, now);
+          screech.frequency.exponentialRampToValueAtTime(140, now + 0.22);
+          sGain.gain.setValueAtTime(0.001, now);
+          sGain.gain.exponentialRampToValueAtTime(0.045, now + 0.03);
+          sGain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          screech.connect(sGain);
+          sGain.connect(this.ctx.destination);
+          screech.start(now);
+          screech.stop(now + 0.25);
+        }
+      }
+
+      playDoorAndFootsteps() {
+        if (!this.bgmEnabled) return;
+        this.init();
+        const now = this.ctx.currentTime;
+
+        [783.99, 659.25].forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.2);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.2);
+          gain.gain.exponentialRampToValueAtTime(0.085, now + idx * 0.2 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.2 + 0.42);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.2);
+          osc.stop(now + idx * 0.2 + 0.45);
+        });
+
+        [0.32, 0.58, 0.84, 1.1].forEach((offset, stepIdx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(115 + stepIdx * 8, now + offset);
+          osc.frequency.exponentialRampToValueAtTime(48, now + offset + 0.09);
+          gain.gain.setValueAtTime(0.001, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.04 + stepIdx * 0.012, now + offset + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.11);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.12);
+        });
+      }
+
+      playDodgeStep() {
+        if (!this.bgmEnabled) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        [0, 0.1].forEach((offset) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(195, now + offset);
+          osc.frequency.exponentialRampToValueAtTime(75, now + offset + 0.09);
+          gain.gain.setValueAtTime(0.001, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.11, now + offset + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.1);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.11);
+        });
+      }
+
+      playMonsterRoar() {
+        if (!this.bgmEnabled) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        // 저음 충격파 + 날카로운 괴성 이중 레이어
+        [
+          { type: "sawtooth", start: 185, end: 42, vol: 0.22, dur: 1.05 },
+          { type: "square", start: 420, end: 95, vol: 0.11, dur: 0.78 }
+        ].forEach((layer) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = layer.type;
+          osc.frequency.setValueAtTime(layer.start, now);
+          osc.frequency.exponentialRampToValueAtTime(layer.end, now + layer.dur);
+          gain.gain.setValueAtTime(0.008, now);
+          gain.gain.exponentialRampToValueAtTime(layer.vol, now + 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + layer.dur + 0.05);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + layer.dur + 0.08);
+        });
+      }
+
+      playSuccessChime() {
+        if (!this.bgmEnabled) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        [523.25, 659.25, 783.99].forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.1);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.1);
+          gain.gain.exponentialRampToValueAtTime(0.08, now + idx * 0.1 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.3);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.1);
+          osc.stop(now + idx * 0.1 + 0.32);
+        });
+      }
+
+      playGrumpyBuzzer() {
+        if (!this.bgmEnabled) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        [165, 130.81].forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.09, now + idx * 0.16 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.28);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.16);
+          osc.stop(now + idx * 0.16 + 0.3);
+        });
+      }
+
+      playGameOverSting() {
+        if (!this.bgmEnabled) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        [220, 185, 146.83, 110].forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.18);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.18);
+          gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.18 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.18 + 0.4);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.18);
+          osc.stop(now + idx * 0.18 + 0.42);
+        });
+      }
+    }
+
+    /* =====================================================================
+       5. 게임 메인 상태 및 핵심 로직
+       ===================================================================== */
+    const sound = new SoundEngine();
+
+    window.onYouTubeIframeAPIReady = function () {
+      sound.initYouTubePlayers();
+    };
+
+    const HUMAN_SCENARIOS = [
+      {
+        key: "IMG_4673",
+        name: "야자 마친 여고생 (민지)",
+        src: BUILTIN_HUMANS.girl,
+        scenarios: [
+          {
+            mood: "야간 자율학습 하교길",
+            greeting: "저기… 야자 끝나고 너무 배고파서 왔는데, 참치마요 삼각김밥이랑 바나나맛 우유 계산해주세요! 삼각김밥 20초만 데워주실 수 있나요?",
+            choices: [
+              { label: "늦게까지 공부하느라 고생 많았어요! 20초 딱 맞춰 따뜻하게 데워드릴게요!", points: 15, reply: "헐, 너무 친절하세요! 정말 감사합니다, 맛있게 먹을게요!" },
+              { label: "참치마요에 바나나우유는 최고의 조합이죠! 바로 데워드리고 빨대도 챙겨드릴게요!", points: 15, reply: "히히 맞아요! 제 최애 야식 조합이에요. 빨대까지 챙겨주셔서 감사해요!" },
+              { label: "네, 2,900원입니다. 전자레인지 20초 돌려드릴게요. 카드 대주세요.", points: 10, reply: "네, 여기 체크카드로 결제할게요. 감사합니다." },
+              { label: "아, 전자레인지 저 뒤에 있으니까 본인이 직접 돌려 드세요. 귀찮게 왜 자꾸 시켜요?", points: -10, reply: "헐… 손님한테 말투가 왜 그러세요? 알바생이 너무 불친절하네요. 다시는 여기 안 올 거예요!" }
+            ]
+          },
+          {
+            mood: "시험 기간 야식 쇼핑",
+            greeting: "안녕하세요! 매운 컵떡볶이랑 복숭아 아이스티 하나 살게요! 혹시 나무젓가락 한 개만 더 주실 수 있어요?",
+            choices: [
+              { label: "시험 공부 중이신가요? 나무젓가락 넉넉하게 두 개 챙겨드릴게요! 파이팅!", points: 15, reply: "우와, 어떻게 아셨어요?! 응원해주셔서 힘 나네요! 정말 감사합니다!" },
+              { label: "매운 떡볶이에 복숭아 아이스티면 매운맛이 딱 중화되죠! 젓가락 여기 있습니다!", points: 15, reply: "맞아요ㅋㅋ 매운 거 먹을 땐 아이스티가 필수죠! 감사합니당!" },
+              { label: "네, 총 4,100원입니다. 나무젓가락 하나 넣어드렸습니다.", points: 10, reply: "네, 결제할게요. 늦은 시간까지 수고하세요!" },
+              { label: "젓가락 하나만 주면 되지 뭘 더 달라고 해요? 그냥 있는 거 하나만 쓰세요.", points: -10, reply: "뭐예요? 부러질까 봐 하나 더 여쭤본 건데 그렇게 짜증을 내세요? 기분 진짜 나쁘네요." }
+            ]
+          },
+          {
+            mood: "달달한 간식 타임",
+            greeting: "저기요, 딸기 샌드위치랑 초코우유 계산하려고요! 혹시 이 초코우유 1+1 행사 상품 맞나요?",
+            choices: [
+              { label: "네, 1+1 행사 상품 맞아요! 냉장고에서 초코우유 하나 더 가져오시면 같이 찍어드릴게요!", points: 15, reply: "와, 여쭤보길 잘했네요! 얼른 하나 더 가져올게요, 감사해요!" },
+              { label: "딸기 샌드위치에 초코우유까지 달달한 조합이네요! 행사 적용해서 하나 더 챙겨드릴게요!", points: 15, reply: "헤헤 오늘 당 충전 제대로 하겠네요! 친절하게 알려주셔서 감사합니다!" },
+              { label: "네, 1+1 상품 확인되었습니다. 하나 더 가져오시면 무료 증정 처리됩니다.", points: 10, reply: "아, 그렇군요! 바로 가져올게요. 감사합니다." },
+              { label: "앞에 행사 표지판 안 보셨어요? 눈이 있으면 직접 보고 가져오셔야죠.", points: -10, reply: "어이가 없네… 잘 안 보여서 물어본 건데 말을 왜 그딴 식으로 하세요? 최악이네요." }
+            ]
+          },
+          {
+            mood: "가벼운 주전부리 구매",
+            greeting: "하리보 젤리랑 포카칩 어니언맛 계산할게요! 봉투는 괜찮고 카드로 바로 결제할게요~",
+            choices: [
+              { label: "네, 포카칩 어니언맛이랑 하리보 젤리 3,500원입니다! 영수증도 버려드릴까요?", points: 15, reply: "네, 버려주시면 감사하겠어요! 오늘도 밤늦게 고생 많으세요!" },
+              { label: "젤리랑 감자칩이면 영화 보면서 먹기 딱 좋죠! 결제 완료되었습니다!", points: 15, reply: "어머, 집에 가서 드라마 보면서 먹으려고 샀는데 딱 맞추셨네요! 감사해요!" },
+              { label: "총 3,500원 결제 도와드리겠습니다. 단말기에 카드 꽂아주세요.", points: 10, reply: "네, 결제됐죠? 안녕히 계세요!" },
+              { label: "봉투 안 살 거면 빨리 계산하고 비켜요. 뒤에 손님 없어도 서 있는 거 거슬리니까.", points: -10, reply: "와, 대박… 알바생이 손님한테 비키라고 하는 건 처음 보네요. 서비스 진짜 엉망이네요." }
+            ]
+          }
+        ]
+      },
+      {
+        key: "IMG_4674",
+        name: "야근 마친 직장인 (김 대리)",
+        src: BUILTIN_HUMANS.businessman,
+        scenarios: [
+          {
+            mood: "피곤함 · 퇴근길 저녁",
+            greeting: "휴… 오늘도 야근이 길어졌네요. 제육볶음 도시락이랑 헛개차 하나 계산 부탁드립니다. 도시락 좀 데워주실 수 있나요?",
+            choices: [
+              { label: "오늘 하루도 정말 고생 많으셨습니다! 도시락 가장 맛있게 따뜻하게 데워드릴게요!", points: 15, reply: "허허, 늦은 밤에 따뜻한 응원 한마디 들으니 피로가 싹 가시네요. 고맙습니다." },
+              { label: "제육 도시락은 1분 30초 돌리면 딱 알맞습니다! 젓가락도 넉넉히 챙겨드릴게요!", points: 15, reply: "세심하게 챙겨주시니 정말 감사합니다! 든든하게 먹고 푹 쉬겠습니다." },
+              { label: "네, 총 6,700원입니다. 도시락 전자레인지에 1분 30초 돌려드리겠습니다.", points: 10, reply: "네, 카드로 결제하겠습니다. 늦은 시간까지 수고하십니다." },
+              { label: "야근한 게 자랑인가요? 전자레인지 셀프니까 알아서 데워 드세요.", points: -10, reply: "허, 참… 아무리 야간 알바라도 손님한테 그렇게 퉁명스럽게 대꾸하는 법이 어디 있습니까?" }
+            ]
+          },
+          {
+            mood: "밤샘 근무 야식 시간",
+            greeting: "안녕하세요. 얼큰한 육개장 사발면이랑 꼬마김밥 계산할게요. 혹시 뜨거운 물 정수기는 저쪽 안쪽에 있나요?",
+            choices: [
+              { label: "네, 오른쪽 음료 냉장고 옆에 온수기 있습니다! 김밥도 살짝 데워드려야 더 맛있어요!", points: 15, reply: "오, 김밥까지 데워주신다니 센스가 대단하시네요! 정말 고맙습니다." },
+              { label: "육개장 사발면에 꼬마김밥은 야식의 정석이죠! 온수기 안전 레버 누르시면 바로 나옵니다!", points: 15, reply: "하하 맞습니다, 이 맛에 야근 버티죠. 친절한 안내 감사합니다!" },
+              { label: "네, 3,600원입니다. 온수기는 오른쪽 코너에 마련되어 있습니다.", points: 10, reply: "감사합니다. 결제하고 바로 물 부으러 가겠습니다." },
+              { label: "매장 둘러보면 다 보이는데 그걸 일일이 물어봐야 알아요? 저기 구석에 있잖아요.", points: -10, reply: "이 가게는 직원 교육이 어떻게 된 겁니까? 손님이 위치 좀 물었다고 한숨을 쉬며 짜증을 내네요." }
+            ]
+          },
+          {
+            mood: "회식 후 귀갓길",
+            greeting: "어휴… 회식이 이제야 끝났네요. 아메리카노 캔커피랑 숙취해소제 하나 빨리 계산해주세요. 영수증은 버려주시고요.",
+            choices: [
+              { label: "회식 자리 고생 많으셨습니다! 숙취해소제 바로 드시기 좋게 뚜껑도 따드릴까요?", points: 15, reply: "와, 센스가 정말 최고시네요! 덕분에 내일 아침 거뜬히 일어나겠습니다. 감사합니다!" },
+              { label: "네, 빠른 결제 도와드렸습니다! 물 한 병도 필요하시면 말씀해주세요, 조심히 들어가세요!", points: 15, reply: "걱정해주셔서 감사합니다. 학생도 야간 근무 힘내세요!" },
+              { label: "총 6,200원 결제 완료되었고 영수증은 바로 폐기했습니다.", points: 10, reply: "네, 빠르고 정확하네요. 수고하세요." },
+              { label: "술 냄새나니까 가까이 오지 말고 카드나 빨리 꽂으세요. 영수증도 알아서 버리시고요.", points: -10, reply: "뭐라고요? 멀쩡히 계산하러 온 사람한테 술 냄새라니, 말 가려서 하세요! 정말 불쾌하군요." }
+            ]
+          },
+          {
+            mood: "운동 후 가벼운 야식",
+            greeting: "퇴근하고 헬스장 들렀다 오는 길입니다. 훈제 닭가슴살이랑 프로틴 음료 하나 계산 부탁해요.",
+            choices: [
+              { label: "야근 후 운동까지 대단하세요! 닭가슴살 전자레인지에 30초만 살짝 데워드려야 부드러워요!", points: 15, reply: "오, 맞아요! 30초만 데워주시면 딱 좋겠습니다. 정말 감사합니다!" },
+              { label: "철저하게 자기관리 하시네요! 프로틴 음료 시원하게 드시라고 빨대도 챙겨드릴게요!", points: 15, reply: "하하 과찬이십니다. 세심하게 챙겨주셔서 기분이 좋네요!" },
+              { label: "네, 닭가슴살이랑 프로틴 음료 합쳐서 5,800원입니다.", points: 10, reply: "여기 카드로 결제할게요. 늦은 밤까지 고생 많으십니다." },
+              { label: "밤늦게 운동했다고 생색내시는 거예요? 계산이나 빨리 하고 나가세요.", points: -10, reply: "어처구니가 없네… 그냥 인사치레로 한 말인데 시비를 거시네요. 서비스 정신이 엉망이군요." }
+            ]
+          }
+        ]
+      },
+      {
+        key: "IMG_4675",
+        name: "장바구니 든 동네 아주머니",
+        src: BUILTIN_HUMANS.woman,
+        scenarios: [
+          {
+            mood: "내일 아침 아이들 간식 준비",
+            greeting: "어머, 늦은 시간까지 수고가 많네~ 내일 아침 애들 줄 흰우유 1리터짜리랑 식빵 한 봉지 계산해 줄래요?",
+            choices: [
+              { label: "어서 오세요! 유통기한 제일 넉넉한 신선한 우유랑 부드러운 식빵으로 확인해 드릴게요!", points: 15, reply: "아이고, 유통기한까지 꼼꼼하게 봐주니 마음이 놓이네~ 정말 고마워요!" },
+              { label: "식빵 눌리지 않게 장바구니 맨 위쪽에 조심스럽게 담아드릴게요!", points: 15, reply: "세상에, 센스가 어쩜 이렇게 좋아요! 야간 알바 파이팅해요!" },
+              { label: "네, 흰우유 1L와 식빵 합쳐서 5,400원입니다. 결제 도와드릴게요.", points: 10, reply: "네, 여기 카드로 계산해 주세요. 수고 많으세요~" },
+              { label: "유통기한은 본인이 직접 보고 집어 오셨어야죠. 제가 그걸 왜 확인해 드려요?", points: -10, reply: "아이고, 말투가 왜 이렇게 쌀쌀맞아요? 동네 장사하면서 손님한테 그렇게 틱틱대면 못 써요!" }
+            ]
+          },
+          {
+            mood: "저녁 반찬거리 장보기",
+            greeting: "안녕하세요~ 찌개용 두부 한 모랑 구운 계란 한 판 살게요! 깨지지 않게 작은 비닐봉투 하나만 같이 찍어주세요.",
+            choices: [
+              { label: "두부 물기 흐르지 않게 속비닐에 한 번 더 감싸서 작은 봉투에 안전하게 담아드릴게요!", points: 15, reply: "어머나, 세심하기도 해라! 덕분에 가방 젖을 걱정이 없겠네, 고마워요!" },
+              { label: "구운 계란이랑 두부 흔들리지 않게 바닥에 평평하게 잘 넣어드렸습니다!", points: 15, reply: "손도 빠르고 야무지네~ 늦은 밤까지 정말 고생이 많아요!" },
+              { label: "네, 두부와 구운 계란, 봉투 값 포함해서 총 6,850원입니다.", points: 10, reply: "네, 여기 카드 받으세요. 감사합니다~" },
+              { label: "깨지든 말든 본인이 조심해서 들고 가야지, 봉투에 그냥 막 넣으면 어쩔 건데요?", points: -10, reply: "세상에, 계란을 막 집어던지듯 담으면 어떡해요! 사람 무안하게 정말 불친절하네!" }
+            ]
+          },
+          {
+            mood: "쌀쌀한 밤 목 관리",
+            greeting: "밤공기가 제법 쌀쌀하네… 따뜻한 쌍화탕 한 병이랑 꿀호떡 빵 하나 계산할게요! 쌍화탕 온장고에 있는 걸로 줄래요?",
+            choices: [
+              { label: "네, 온장고 안쪽 제일 따끈한 쌍화탕으로 꺼내드릴게요! 꿀호떡도 15초만 데워드려요?", points: 15, reply: "아이고, 호떡까지 데워주면 꿀이 사르르 녹아서 더 맛있지! 정말 고마워요!" },
+              { label: "환절기엔 따뜻한 쌍화탕이 최고죠! 병 뜨거우니 휴지도 한 장 감싸드릴게요!", points: 15, reply: "어쩜 이렇게 마음씨가 따뜻할까~ 덕분에 몸이 다 녹네, 고마워요!" },
+              { label: "네, 온장고 쌍화탕과 꿀호떡 합쳐서 3,300원입니다.", points: 10, reply: "네, 결제해 주세요. 학생도 감기 조심해요~" },
+              { label: "온장고 문 열면 다 있는데 그것도 못 꺼내세요? 귀찮게 카운터까지 시키네.", points: -10, reply: "어머나, 이 젊은이 말버릇 좀 보소! 손님한테 귀찮다니, 다시는 이 편의점 오나 봐라!" }
+            ]
+          },
+          {
+            mood: "생필품 구매 · 빠른 귀가",
+            greeting: "집에 물이 똑떨어져서 급히 나왔네~ 생수 2리터 한 묶음이랑 20리터 종량제 봉투 2장만 계산해 주세요! 집이 바로 앞이라 그냥 들고 갈게요.",
+            choices: [
+              { label: "생수 묶음 손잡이 튼튼한지 한 번 더 확인해 드릴게요! 종량제 봉투는 주머니에 넣기 좋게 접어드릴까요?", points: 15, reply: "아이고, 손잡이까지 확인해 주고 봉투도 깔끔하게 접어주니 들고 가기 딱 좋네! 고마워요!" },
+              { label: "물 묶음이 꽤 무거우실 텐데 카운터 앞쪽 문 열어드릴게요, 조심히 가세요!", points: 15, reply: "세상에, 문까지 잡아주다니 정말 고마워요! 복 받을 거예요!" },
+              { label: "네, 생수 6입 묶음이랑 20L 종량제 봉투 2장, 총 5,800원입니다.", points: 10, reply: "네, 카드로 계산할게요. 늦은 시간까지 수고하세요~" },
+              { label: "무거운 걸 왜 이 밤중에 사 가세요? 바코드 찍기 힘드니까 바닥에 내려놓으세요.", points: -10, reply: "아니, 내 돈 내고 물건 사는데 왜 눈치를 줘야 해요? 기분 상해서 다신 안 올 거예요!" }
+            ]
+          }
+        ]
+      },
+      {
+        key: "IMG_4676",
+        name: "꽃무늬 조끼 이순자 할머니",
+        src: BUILTIN_HUMANS.grandma,
+        scenarios: [
+          {
+            mood: "밤늦게 출출한 산책길",
+            greeting: "아이고, 젊은이가 밤새 가게를 지키느라 애쓰네. 출출해서 잠깐 나왔는데 단팥빵 하나랑 따뜻한 두유 한 병 줄래?",
+            choices: [
+              { label: "어서 오세요 할머니! 온장고에서 제일 따뜻한 두유랑 폭신한 단팥빵 바로 챙겨드릴게요!", points: 15, reply: "아이고 고마워라~ 웃는 얼굴이 참 복스럽네. 맛있게 잘 먹을게!" },
+              { label: "두유 병이 뜨거울 수 있으니 냅킨으로 감싸드릴게요! 천천히 맛있게 드세요 할머니!", points: 15, reply: "그래그래, 우리 손주처럼 다정하구나. 자네도 감기 조심하고 일하게나!" },
+              { label: "네 할머니, 단팥빵과 온장고 두유 합쳐서 3,100원입니다.", points: 10, reply: "응, 여기 현금 받으렴. 늦은 밤까지 고생이 많아~" },
+              { label: "할머니, 밤늦게 돌아다니지 마시고 계산이나 빨리 하세요. 저도 피곤하니까요.", points: -10, reply: "아이고… 늙은이가 잠깐 들렀다고 그렇게 눈치를 주니 마음이 참 서운하구나…" }
+            ]
+          },
+          {
+            mood: "내일 놀러 올 손주 간식",
+            greeting: "내일 아침에 우리 손주가 놀러 온다고 해서 미리 간식 좀 사려고 왔어~ 부드러운 카스테라랑 바나나 한 송이 계산해 주련?",
+            choices: [
+              { label: "손주분이 정말 좋아하겠어요! 바나나 멍들지 않게 봉투에 조심스럽게 담아드릴게요!", points: 15, reply: "아이고, 손주 생각하는 마음까지 알아주니 너무 고맙네! 잘 챙겨줘서 고마워~" },
+              { label: "카스테라랑 바나나는 아이들 간식으로 최고죠! 유통기한도 가장 긴 걸로 확인했습니다!", points: 15, reply: "세상에, 이렇게 꼼꼼하고 상냥할 수가! 내일 손주가 아주 신나겠어!" },
+              { label: "네 할머니, 카스테라와 바나나 한 송이 총 5,500원입니다.", points: 10, reply: "응, 여기 카드 대면 되지? 친절하게 해줘서 고마워~" },
+              { label: "손주 오든 말든 안 물어봤어요. 바나나 멍들든 말든 알아서 챙겨 가세요.", points: -10, reply: "허허… 반가운 마음에 한마디 건넸는데 어쩜 그렇게 매정하게 말을 하누… 참 야박하네." }
+            ]
+          },
+          {
+            mood: "호빵 찜기 구경 · 밤간식",
+            greeting: "밖에서 보니까 호빵 찜기에 김이 모락모락 나길래 들어왔어~ 야채호빵 2개랑 구수한 보리차 한 병 줄래? 젓가락도 하나 주면 고맙겠네.",
+            choices: [
+              { label: "방금 쪄서 속이 아주 뜨끈뜨끈해요! 호빵 집어 드시기 편하게 젓가락 두 개랑 휴지 챙겨드릴게요!", points: 15, reply: "아이고, 휴지까지 넉넉히 챙겨주니 먹기 참 편하겠네! 정말 고마워요~" },
+              { label: "야채호빵은 갓 쪘을 때가 제일 맛있죠! 입천장 데이지 않게 천천히 드세요 할머니!", points: 15, reply: "그래그래, 걱정해 줘서 고맙네. 호호 불어가며 맛있게 먹을게!" },
+              { label: "네 할머니, 야채호빵 2개랑 보리차 합쳐서 4,600원입니다. 젓가락 여기 있습니다.", points: 10, reply: "응, 잔돈까지 딱 맞네. 밤새 일하느라 애쓰네~" },
+              { label: "호빵 꺼내기 귀찮은데 그냥 빵 코너에 있는 거 드세요. 젓가락도 돈 내야 해요.", points: -10, reply: "세상에, 호빵 하나 꺼내주는 게 뭐가 그리 힘들다고 짜증을 내누? 너무 불친절하구먼." }
+            ]
+          },
+          {
+            mood: "알바생 응원 · 따뜻한 정",
+            greeting: "밤새 혼자 서 있으면 당 떨어지고 힘들지? 내가 먹을 밤양갱 두 개랑 따뜻한 유자차 하나 계산해 주고, 양갱 하나는 자네가 일하면서 먹으렴!",
+            choices: [
+              { label: "와 할머니, 정말 감사합니다! 할머니 덕분에 피로가 싹 풀리네요! 유자차도 제일 따뜻한 걸로 드릴게요!", points: 15, reply: "허허, 맛있게 먹어주면 내가 더 기쁘지! 밤길 조심하고 힘내서 일하게나!" },
+              { label: "할머니의 따뜻한 마음 정말 감사히 받겠습니다! 유자차 뚜껑 잘 닫아서 드릴게요!", points: 15, reply: "그래, 우리 손주 같아서 그냥 지나칠 수가 없었어. 건강 잘 챙기렴!" },
+              { label: "감사합니다 할머니! 밤양갱 2개와 유자차 총 3,900원 결제 도와드렸습니다.", points: 10, reply: "응, 수고 많네 젊은이. 이따가 꼭 챙겨 먹으렴~" },
+              { label: "이런 거 안 먹으니까 동정하지 마시고 할머니 드실 것만 계산하세요.", points: -10, reply: "아이고… 고생하는 게 안쓰러워서 준 건데 그렇게 면박을 주니 내 마음이 다 민망하구나…" }
+            ]
+          }
+        ]
+      },
+      {
+        key: "IMG_4678",
+        name: "다정한 엄마와 토끼 인형 아이",
+        src: BUILTIN_HUMANS.momAndKid,
+        scenarios: [
+          {
+            mood: "밤산책 · 달콤한 간식 타임",
+            greeting: "안녕하세요! 우리 딸이 자기 전에 뽀로로 딸기맛 음료수랑 꼬깔콘 과자가 꼭 먹고 싶다고 해서 잠깐 들렀어요~ 빨대도 하나 주실 수 있을까요?",
+            choices: [
+              { label: "토끼 인형 친구도 같이 왔네요! 딸기맛 음료수 빨대도 넉넉하게 두 개 챙겨드릴게요!", points: 15, reply: "우와, 토끼 인형 몫까지 챙겨주시다니! 아이가 너무 좋아하네요, 감사합니다!" },
+              { label: "뽀로로 딸기맛이랑 꼬깔콘이면 아이들이 제일 좋아하는 조합이죠! 빨대 여기 있습니다!", points: 15, reply: "아이: 넵! 감사합니다! / 엄마: 정말 친절하시네요, 늦은 밤까지 수고하세요!" },
+              { label: "네, 뽀로로 음료수와 꼬깔콘 합쳐서 3,300원입니다. 빨대 하나 넣어드렸습니다.", points: 10, reply: "네, 감사합니다. 밤늦게까지 수고 많으세요!" },
+              { label: "애가 떠들어서 시끄러우니까 조용히 시키시고 빨대는 저기서 직접 뽑아 가세요.", points: -10, reply: "아이가 한마디도 안 했는데 왜 그렇게 날이 서 계세요? 아이 앞에서 말투가 너무 불친절하시네요." }
+            ]
+          },
+          {
+            mood: "치과 치료 끝난 날 특별 보상",
+            greeting: "오늘 우리 딸이 치과에서 울지도 않고 치료를 너무 잘 받아서요! 바닐라 아이스크림 콘이랑 킨더 초콜릿 계산해 주세요~",
+            choices: [
+              { label: "우와, 치과에서 울지도 않았다니 정말 대단하다! 칭찬 박수 짝짝짝! 맛있게 먹으렴!", points: 15, reply: "아이: 헤헤 안 울었어요! / 엄마: 칭찬해 주셔서 아이가 너무 뿌듯해하네요, 감사합니다!" },
+              { label: "아이스크림 콘 녹지 않게 휴지도 넉넉히 챙겨드릴게요! 용감한 친구 축하해요!", points: 15, reply: "휴지까지 세심하게 챙겨주셔서 정말 감사합니다! 덕분에 편하게 먹겠네요!" },
+              { label: "네, 바닐라 아이스크림 콘과 킨더 초콜릿 총 4,200원입니다.", points: 10, reply: "네, 카드로 결제할게요. 감사합니다!" },
+              { label: "치과 다녀온 거 저랑 무슨 상관이에요? 아이스크림 녹기 전에 빨리 계산하고 나가세요.", points: -10, reply: "어머… 아이가 기분 좋게 웃으면서 인사했는데 그렇게 찬물을 끼얹으시면 어떡해요? 기분 정말 나쁘네요." }
+            ]
+          },
+          {
+            mood: "내일 어린이집 소풍 준비",
+            greeting: "내일 어린이집 소풍 날이라 도시락에 넣어줄 유부초밥이랑 미니 소시지 묶음 사러 왔어요! 혹시 통신사 멤버십 할인도 되나요?",
+            choices: [
+              { label: "네, 통신사 멤버십 바코드 보여주시면 바로 할인 적용해 드릴게요! 소풍 날씨도 맑았으면 좋겠네요!", points: 15, reply: "어머, 친절하게 할인까지 적용해 주셔서 감사해요! 내일 즐겁게 다녀올게요!" },
+              { label: "소풍 도시락엔 유부초밥이랑 미니 소시지가 최고죠! 멤버십 할인 도와드릴게요!", points: 15, reply: "아이: 내일 소풍 가요! / 엄마: 정말 감사합니다, 야간 근무 힘내세요!" },
+              { label: "네, 통신사 멤버십 바코드 찍어주시면 10% 할인 적용됩니다. 총 5,850원입니다.", points: 10, reply: "네, 바코드 여기 있습니다. 감사합니다!" },
+              { label: "멤버십 할인 귀찮으니까 그냥 정가로 결제하세요. 몇 백 원 아끼겠다고 줄 세우시네.", points: -10, reply: "아니, 뒤에 사람도 없는데 멤버십 할인 해주는 게 뭐가 귀찮다고 화를 내세요? 정말 황당하네요!" }
+            ]
+          },
+          {
+            mood: "저녁 산책 후 시원한 후식",
+            greeting: "저녁 먹고 산책하다가 아이가 시원한 게 먹고 싶대서요~ 메로나 아이스크림 하나랑 요구르트 한 줄 계산할게요!",
+            choices: [
+              { label: "산책 중에 먹는 메로나가 제일 시원하고 달콤하죠! 요구르트 빨대도 줄 개수대로 챙겨드릴게요!", points: 15, reply: "빨대까지 개수 맞춰 챙겨주시다니 센스가 넘치시네요! 감사합니다!" },
+              { label: "메로나 스틱 끈적이지 않게 물티슈도 한 장 챙겨드릴까요? 맛있게 드세요!", points: 15, reply: "세상에, 물티슈까지 챙겨주셔서 정말 감사해요! 아이 손 닦이기 딱 좋네요!" },
+              { label: "네, 메로나와 요구르트 한 줄 합쳐서 3,100원입니다. 결제 도와드릴게요.", points: 10, reply: "네, 감사합니다. 늦은 시간까지 수고하세요!" },
+              { label: "요구르트 빨대 많이 가져가면 손해니까 딱 하나만 가져가세요. 더 달라고 하지 마시고.", points: -10, reply: "줄 개수대로 주는 게 기본인데 그렇게 인색하게 구시면 어떡해요? 다신 이 지점 안 올 거예요." }
+            ]
+          }
+        ]
+      },
+      {
+        key: "57B34667",
+        name: "회색 후드티 소년 (준호)",
+        src: BUILTIN_HUMANS.boy,
+        scenarios: [
+          {
+            mood: "매운맛 도전 · 야식 쇼핑",
+            greeting: "안녕하세요! 오늘 매운맛 도전하려고 불닭볶음면 컵이랑 쿨피스 복숭아맛 사러 왔어요! 젓가락 2개만 주실 수 있어요?",
+            choices: [
+              { label: "불닭볶음면에 복숭아 쿨피스면 완벽한 대비책이네! 젓가락 2개 챙겨줬어, 화이팅!", points: 15, reply: "우와, 감사합니다! 쿨피스 믿고 완면 도전해 볼게요!" },
+              { label: "매운 거 먹을 때 물 버리다 데이지 않게 조심해! 젓가락 넉넉하게 넣어줄게!", points: 15, reply: "넵, 물 버릴 때 조심할게요! 친절하게 챙겨주셔서 감사합니당!" },
+              { label: "네, 불닭볶음면 컵과 쿨피스 합쳐서 3,200원입니다. 젓가락 2개 여기 있습니다.", points: 10, reply: "네! 카드로 결제할게요. 감사합니다!" },
+              { label: "혼자 먹으면서 젓가락은 왜 두 개나 달래요? 낭비하지 말고 하나만 가져가세요.", points: -10, reply: "헐, 하나 부러질까 봐 여쭤본 건데 그렇게 화를 내세요? 진짜 불친절하시네요." }
+            ]
+          },
+          {
+            mood: "학원 끝난 후 출출한 귀갓길",
+            greeting: "학원 이제 끝나서 너무 배고파요! 치즈 핫바 하나랑 콜라 한 캔 계산할게요! 핫바 전자레인지에 30초만 돌려주실 수 있어요?",
+            choices: [
+              { label: "학원 끝나느라 고생 많았어! 치즈 쭉 늘어나게 30초 딱 맞춰 따뜻하게 데워줄게!", points: 15, reply: "와, 치즈 늘어나는 거 상상하니까 벌써 군침 도네요! 정말 감사합니다!" },
+              { label: "핫바 뜨거우니 잡기 편하게 종이 냅킨도 같이 감싸줄게! 시원한 콜라랑 맛있게 먹어!", points: 15, reply: "센스 대박이세요! 덕분에 손 안 데이고 맛있게 먹겠습니다!" },
+              { label: "네, 치즈 핫바와 콜라 총 3,800원입니다. 전자레인지 30초 돌려드릴게요.", points: 10, reply: "네, 여기 카드 대겠습니다. 수고하세요!" },
+              { label: "핫바 하나 데우는 것도 귀찮아 죽겠네. 저기 전자레인지에 본인이 직접 돌리세요.", points: -10, reply: "아, 네… 알바생 표정이랑 말투가 너무 무섭네요. 다시는 여기 안 올게요." }
+            ]
+          },
+          {
+            mood: "용돈 털어 군것질 쇼핑",
+            greeting: "저기요, 츄파춥스 사탕 3개랑 새우깡 한 봉지 살 건데요! 현금 1,000원 먼저 내고 나머지는 카드로 결제해도 될까요?",
+            choices: [
+              { label: "당연하지! 현금 1,000원 먼저 받고 나머지 차액만 카드로 깔끔하게 결제해 줄게!", points: 15, reply: "우와, 복합결제 귀찮으실 텐데 친절하게 해주셔서 정말 감사합니다!" },
+              { label: "현금 천 원에 나머지 카드 결제 딱 맞춰 처리했어! 사탕 맛도 골고루 잘 골랐네!", points: 15, reply: "헤헤 딸기맛이랑 콜라맛으로 골랐어요! 친절하셔서 기분 최고예요!" },
+              { label: "네, 현금 1,000원 받았고 나머지 1,750원 카드 단말기에 대주시면 됩니다.", points: 10, reply: "네, 결제했습니다! 늦은 밤까지 수고하세요!" },
+              { label: "아, 복합결제하기 귀찮으니까 그냥 카드로 한 번에 긁으세요. 동전 세기 싫으니까.", points: -10, reply: "뭐예요? 현금 천 원 내는 게 뭐가 어렵다고 짜증을 내세요? 다른 편의점 갈게요!" }
+            ]
+          },
+          {
+            mood: "편의점 풀코스 저녁 식사",
+            greeting: "오늘 저녁 못 먹어서 편의점 풀코스로 먹으려고요! 참깨라면 컵이랑 스팸마요 삼각김밥 계산해주세요!",
+            choices: [
+              { label: "참깨라면에 스팸마요 삼각김밥이면 진짜 환상의 저녁이지! 삼각김밥 살짝 데워줄까?", points: 15, reply: "헐, 삼각김밥까지 데워주시면 진짜 꿀조합 완성인데요! 네, 부탁드립니다!" },
+              { label: "든든하게 잘 골랐네! 참깨라면 계란 블럭이랑 유성스프 빠지지 않게 잘 챙겼지? 젓가락도 줄게!", points: 15, reply: "네, 확인했어요! 챙겨주셔서 감사합니다, 맛있게 먹을게요!" },
+              { label: "네, 참깨라면 컵과 스팸마요 삼각김밥 합쳐서 3,400원입니다.", points: 10, reply: "네, 여기 카드로 결제할게요. 감사합니다!" },
+              { label: "집에 가서 밥 먹지 왜 편의점에서 귀찮게 굴어요? 계산 끝났으면 빨리 비키세요.", points: -10, reply: "와, 손님한테 대놓고 비키라고 하네… 여기 서비스 진짜 최악이다." }
+            ]
+          }
+        ]
+      }
+    ];
+
+    /* 알바 도중 랜덤 야식 타임 (친절 점수 소모 간식 메뉴 & 혼잣말) */
+    const HUNGER_MONOLOGUES = [
+      "아… 배고프네. 편의점 음식 냄새 맡으니까 슬슬 당 떨어지는데… 그동안 모은 친절 점수로 야식 하나 사 먹을까?",
+      "하암… 새벽이라 그런지 배가 꼬르륵거리네. 친절 점수 좀 써서 삼각김밥이나 초코우유 하나 사 먹을까?",
+      "아 배고프네… 계산대 앞에 계속 서 있으니까 진열대 간식들이 자꾸 아른거리는데… 뭐라도 하나 사 먹을까?"
+    ];
+
+    const SNACK_MENU = [
+      {
+        name: "🍙 참치마요 삼각김밥",
+        cost: 15,
+        choiceLabel: "🍙 참치마요 삼각김밥 사 먹기 (친절 15점 소모)",
+        eatReply: "전자레인지에 20초 딱 돌려 한입 베어 물었다! 고소한 참치마요와 김의 조화 덕분에 허기가 싹 가시고 기운이 솟아난다!"
+      },
+      {
+        name: "🍫 진한 초코우유",
+        cost: 10,
+        choiceLabel: "🍫 진한 초코우유 사 먹기 (친절 10점 소모)",
+        eatReply: "시원하고 달콤한 초코우유를 단숨에 쭉 들이켰다! 당 충전 완료! 졸음이 싹 달아나고 정신이 번쩍 든다!"
+      },
+      {
+        name: "🍜 육개장 사발면 & 치즈 핫바",
+        cost: 25,
+        choiceLabel: "🍜 컵라면 & 치즈 핫바 세트 사 먹기 (친절 25점 소모)",
+        eatReply: "뜨끈한 사발면 국물에 탱글탱글한 치즈 핫바까지 야무지게 해치웠다! 야간 알바의 고단함이 한 번에 날아가는 최고의 야식이다!"
+      },
+      {
+        name: "💧 그냥 물만 마시고 참기",
+        cost: 0,
+        choiceLabel: "💧 아쉽지만 물만 마시고 친절 점수 아끼기 (0점)",
+        eatReply: "아직 친절 점수를 더 아껴둬야겠어… 정수기에서 시원한 물 한 컵 마시고 다시 씩씩하게 근무를 이어간다!"
+      }
+    ];
+
+    const MONSTER_SCENARIOS = [
+      {
+        key: "IMG_4660",
+        name: "심해 아귀 괴물",
+        mood: "⚠️ 정전 경보 · 극도로 위험",
+        src: BUILTIN_MONSTERS.m1,
+        roar: "크그그그… 으어어엉~!",
+        line: "…불이… 꺼졌어… 계산대에… 가만히 서 있으면… 바로 잡아먹힐 거야…"
+      },
+      {
+        key: "IMG_4661",
+        name: "촉수 아귀 괴물",
+        mood: "⚠️ 이상 현상 · 공포 경보",
+        src: BUILTIN_MONSTERS.m2,
+        roar: "끼기기긱… 그어어어엉~!",
+        line: "…어디로… 도망치려구…? ◀ ▶ 화살표로… 빨리 숨어봐…"
+      },
+      {
+        key: "IMG_4662",
+        name: "붉은 겹눈 변이체",
+        mood: "⚠️ 시선 감지 · 접근 중",
+        src: BUILTIN_MONSTERS.m3,
+        roar: "즈즈즈즈… 으어어엉~!",
+        line: "…붉은 겹눈이… 카운터를 노려보고 있다… 어서 매대 뒤로 피해라!"
+      },
+      {
+        key: "IMG_4663",
+        name: "해골 망령 괴물",
+        mood: "⚠️ 한기 엄습 · 생존 위협",
+        src: BUILTIN_MONSTERS.m4,
+        roar: "크아아아악… 으어어엉~!",
+        line: "…야간 알바생… 움직이지 않으면… 네 영혼을 계산해 주마…"
+      },
+      {
+        key: "IMG_4664",
+        name: "붉은 근육 실험체",
+        mood: "⚠️ 매장 봉쇄 · 즉시 회피",
+        src: BUILTIN_MONSTERS.m5,
+        roar: "그르르르… 크어어어엉~!",
+        line: "…발소리가 가까워진다… 화살표로 최대 3번 이동해 10초를 버텨라!"
+      }
+    ];
+
+    /* =====================================================================
+       3. 로컬 파일 선택 시 외곽 흰색 배경 자동 투명화 (Flood-Fill) & 19장 매핑
+       ===================================================================== */
+    function removeOuterWhiteFromFile(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const w = img.naturalWidth || img.width;
+            const h = img.naturalHeight || img.height;
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d", { willReadFrequently: true });
+            ctx.drawImage(img, 0, 0, w, h);
+
+            const imgData = ctx.getImageData(0, 0, w, h);
+            const data = imgData.data;
+            const total = w * h;
+            const visited = new Uint8Array(total);
+            const queue = new Int32Array(total);
+            let head = 0;
+            let tail = 0;
+
+            const isWhite = (idx) => data[idx] > 238 && data[idx + 1] > 238 && data[idx + 2] > 238;
+            const enqueue = (x, y) => {
+              if (x < 0 || x >= w || y < 0 || y >= h) return;
+              const p = y * w + x;
+              if (visited[p]) return;
+              if (isWhite(p * 4)) {
+                visited[p] = 1;
+                queue[tail++] = p;
+              }
+            };
+
+            for (let x = 0; x < w; x++) {
+              enqueue(x, 0);
+              enqueue(x, h - 1);
+            }
+            for (let y = 0; y < h; y++) {
+              enqueue(0, y);
+              enqueue(w - 1, y);
+            }
+
+            while (head < tail) {
+              const p = queue[head++];
+              data[p * 4 + 3] = 0;
+              const x = p % w;
+              const y = (p - x) / w;
+              if (x > 0) enqueue(x - 1, y);
+              if (x + 1 < w) enqueue(x + 1, y);
+              if (y > 0) enqueue(x, y - 1);
+              if (y + 1 < h) enqueue(x, y + 1);
+            }
+
+            ctx.putImageData(imgData, 0, 0);
+            resolve(canvas.toDataURL("image/png"));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => resolve(e.target.result);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleUserPhotoFiles(fileList) {
+      const files = Array.from(fileList || []);
+      if (files.length === 0) return;
+
+      let matchedCount = 0;
+      const statusEl = document.getElementById("upload-status-text");
+      statusEl.textContent = "⏳ 사진 배경 투명화 및 자동 매핑 중…";
+
+      for (const file of files) {
+        const upperName = file.name.toUpperCase();
+
+        // 1번 밝은 카운터 배경
+        if (upperName.includes("159EB1A6")) {
+          const url = await readFileAsDataUrl(file);
+          ASSETS.normalCounter = url;
+          document.getElementById("start-bg-blur").style.backgroundImage = `url("${url}")`;
+          matchedCount++;
+          continue;
+        }
+
+        // 2~8번 어두운 배경 매핑
+        const bgLoc = ASSETS.monsterLocations.find((loc) => upperName.includes(loc.key));
+        if (bgLoc) {
+          bgLoc.src = await readFileAsDataUrl(file);
+          matchedCount++;
+          continue;
+        }
+
+        // 일반 손님 6명 매핑 (외곽 흰색 자동 투명화)
+        const human = HUMAN_SCENARIOS.find((h) => upperName.includes(h.key));
+        if (human) {
+          human.src = await removeOuterWhiteFromFile(file);
+          matchedCount++;
+          continue;
+        }
+
+        // 괴물 5종 매핑 (외곽 흰색 자동 투명화)
+        const monster = MONSTER_SCENARIOS.find((m) => upperName.includes(m.key));
+        if (monster) {
+          monster.src = await removeOuterWhiteFromFile(file);
+          matchedCount++;
+          continue;
+        }
+      }
+
+      statusEl.textContent =
+        matchedCount > 0
+          ? `✅ 총 ${matchedCount}장의 원본 사진이 게임에 완벽히 연결되었습니다!`
+          : "⚠️ 일치하는 파일명(159EB1A6, IMG_4673 등)이 없어 기본 일러스트를 유지합니다.";
+    }
+
+    /* =====================================================================
+       5. 게임 메인 상태 및 핵심 로직
+       ===================================================================== */
+    const state = {
+      customerCount: 0,
+      survivedCount: 0,
+      kindnessScore: 0,
+      consecutiveMonsters: 0, // 엄격 규칙: 최대 2번 연속까지만 허용
+      isMonsterActive: false,
+      monsterTimerId: null,
+      walkRevealTimerId: null,
+      monsterTimeLeft: 10.0,
+      movesUsed: 0,
+      maxMovesPerMonster: 3,  // 화살표 클릭 이동 최대 3회 제한
+      currentLocationIndex: 0,
+      lastVisitorKey: "",
+      seenScenariosByChar: {}, // 캐릭터별 이미 나온 대사/음식 시나리오 인덱스 추적
+      justHadSnack: false      // 야식 타임 연속 발동 방지 플래그
+    };
+
+    const els = {
+      startScreen: document.getElementById("start-screen"),
+      startBgBlur: document.getElementById("start-bg-blur"),
+      startBtn: document.getElementById("start-btn"),
+      toggleUploaderBtn: document.getElementById("toggle-uploader-btn"),
+      uploaderPanel: document.getElementById("uploader-panel"),
+      photoFileInput: document.getElementById("photo-file-input"),
+      hudBar: document.getElementById("hud-bar"),
+      bgmToggleBtn: document.getElementById("bgm-toggle-btn"),
+      zoneIndicatorPill: document.getElementById("zone-indicator-pill"),
+      statsPill: document.getElementById("stats-pill"),
+      movesLeftPill: document.getElementById("moves-left-pill"),
+      horrorTimerPill: document.getElementById("horror-timer-pill"),
+      playScreen: document.getElementById("play-screen"),
+      storeBgLayer: document.getElementById("store-bg-layer"),
+      visitorStage: document.getElementById("visitor-stage"),
+      visitorImg: document.getElementById("visitor-img"),
+      blackoutFlashOverlay: document.getElementById("blackout-flash-overlay"),
+      horrorVignette: document.getElementById("horror-vignette"),
+      roarBanner: document.getElementById("roar-banner"),
+      hidingStatusBanner: document.getElementById("hiding-status-banner"),
+      reliefBanner: document.getElementById("relief-banner"),
+      speechBox: document.getElementById("speech-box"),
+      speakerName: document.getElementById("speaker-name"),
+      moodTag: document.getElementById("mood-tag"),
+      speechText: document.getElementById("speech-text"),
+      choicesGrid: document.getElementById("choices-grid"),
+      nextCustomerWrap: document.getElementById("next-customer-wrap"),
+      nextCustomerBtn: document.getElementById("next-customer-btn"),
+      arrowLeftBtn: document.getElementById("arrow-left-btn"),
+      arrowRightBtn: document.getElementById("arrow-right-btn"),
+      navStatusTitle: document.getElementById("nav-status-title"),
+      navStatusSub: document.getElementById("nav-status-sub"),
+      gameoverModal: document.getElementById("gameover-modal"),
+      gameoverStats: document.getElementById("gameover-stats"),
+      retryBtn: document.getElementById("retry-btn")
+    };
+
+    function applyBackground(src, label) {
+      els.storeBgLayer.classList.remove("bg-fade-in");
+      void els.storeBgLayer.offsetWidth;
+      els.storeBgLayer.style.backgroundImage = `url("${src}")`;
+      els.storeBgLayer.classList.add("bg-fade-in");
+      els.zoneIndicatorPill.textContent = label;
+    }
+
+    function applyHorrorTheme(isHorror) {
+      if (isHorror) {
+        els.speechBox.className = "bg-rose-950/95 backdrop-blur-md rounded-2xl p-4 sm:p-5 shadow-2xl border-2 border-red-500 transition-colors duration-300";
+        els.speakerName.className = "inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-red-200 bg-red-900 px-3 py-1 rounded-full";
+        els.moodTag.className = "text-xs font-bold text-red-400";
+        els.speechText.className = "text-sm sm:text-base font-extrabold text-red-100 leading-relaxed break-keep";
+      } else {
+        els.speechBox.className = "bg-white/95 backdrop-blur-md rounded-2xl p-4 sm:p-5 shadow-2xl border border-white/80 transition-colors duration-300";
+        els.speakerName.className = "inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-blue-700 bg-blue-50 px-3 py-1 rounded-full";
+        els.moodTag.className = "text-xs font-bold text-slate-500";
+        els.speechText.className = "text-sm sm:text-base font-bold text-slate-900 leading-relaxed break-keep";
+      }
+    }
+
+    function updateStatsHud() {
+      els.statsPill.textContent = `손님 ${state.customerCount}명 · 생존 ${state.survivedCount}회 · 친절 ${state.kindnessScore}점`;
+    }
+
+    function updateArrowButtons() {
+      if (!state.isMonsterActive) {
+        els.arrowLeftBtn.disabled = true;
+        els.arrowRightBtn.disabled = true;
+        els.movesLeftPill.classList.add("hidden");
+        els.navStatusTitle.textContent = "카운터 근무 중";
+        els.navStatusSub.textContent = "괴물 등장 시 회피 이동 활성";
+        return;
+      }
+
+      const remaining = state.maxMovesPerMonster - state.movesUsed;
+      const canMove = remaining > 0;
+      const currentLoc = ASSETS.monsterLocations[state.currentLocationIndex];
+
+      els.arrowLeftBtn.disabled = !canMove;
+      els.arrowRightBtn.disabled = !canMove;
+
+      els.movesLeftPill.classList.remove("hidden");
+      els.movesLeftPill.textContent = `🏃 남은 이동: ${remaining}/${state.maxMovesPerMonster}회`;
+      els.navStatusTitle.textContent = currentLoc.isExposedCounter ? "⚠️ 카운터 노출됨!" : "🙈 매장 은신처";
+      els.navStatusSub.textContent = canMove
+        ? `화살표 이동 가능 (${remaining}회 남음)`
+        : "이동 횟수 소진 (0.0초까지 대기)";
+    }
+
+    /* 하단 화살표(◀ / ▶) 클릭 또는 키보드 화살표 입력 시 괴물을 피해 매장 구석으로 이동 (최대 3회) */
+    function triggerArrowButtonFeedback(direction) {
+      const targetBtn = direction < 0 ? els.arrowLeftBtn : els.arrowRightBtn;
+      if (!targetBtn || targetBtn.disabled) return;
+      targetBtn.classList.add("arrow-key-pressed");
+      setTimeout(() => {
+        targetBtn.classList.remove("arrow-key-pressed");
+      }, 160);
+    }
+
+    function handleMonsterEvadeMove(direction) {
+      if (!state.isMonsterActive) return;
+      if (state.movesUsed >= state.maxMovesPerMonster) return;
+
+      triggerArrowButtonFeedback(direction);
+      state.movesUsed += 1;
+      sound.playDodgeStep();
+
+      const total = ASSETS.monsterLocations.length;
+      state.currentLocationIndex = (state.currentLocationIndex + direction + total) % total;
+
+      const loc = ASSETS.monsterLocations[state.currentLocationIndex];
+      applyBackground(loc.src, loc.label);
+
+      const remaining = state.maxMovesPerMonster - state.movesUsed;
+
+      if (loc.isExposedCounter) {
+        els.playScreen.classList.remove("shake-soft");
+        els.playScreen.classList.add("shake-hard");
+        els.visitorStage.classList.remove("opacity-30", "scale-75");
+        els.visitorImg.classList.remove("animate-monster-stalk");
+        void els.visitorImg.offsetWidth;
+        els.visitorImg.classList.add("animate-monster-enter");
+        els.hidingStatusBanner.classList.add("hidden");
+        els.speechText.textContent = remaining > 0
+          ? `위험합니다! 다시 어두운 계산대 앞으로 돌아왔습니다! 괴물이 코앞까지 얼굴을 들이밉니다! 빨리 ◀ / ▶ 키 또는 버튼으로 피하세요! (남은 이동 ${remaining}회)`
+          : "경고! 최대 3번 이동 후 계산대 앞에 노출되었습니다… 괴물이 바로 코앞까지 다가옵니다!";
+      } else {
+        els.playScreen.classList.remove("shake-hard");
+        els.playScreen.classList.add("shake-soft");
+        els.visitorImg.classList.remove("animate-monster-enter");
+        els.visitorImg.classList.add("animate-monster-stalk");
+        els.visitorStage.classList.add("opacity-30", "scale-75");
+        els.hidingStatusBanner.classList.remove("hidden");
+        els.speechText.textContent = remaining > 0
+          ? `어두운 매장 은신처로 몸을 숨겼지만 뒤에서 발소리가 쫓아옵니다! (남은 이동 ${remaining}회 — 0.0초까지 숨을 죽이세요)`
+          : "최대 3번 이동을 모두 사용했습니다! 괴물이 바로 근처를 배회하고 있으니 0.0초가 될 때까지 숨을 죽이세요!";
+      }
+
+      updateArrowButtons();
+    }
+
+    /* 다음 방문객 생성 (괴물 연속 2번 초과 금지 규칙 엄격 적용) */
+    function spawnNextVisitor() {
+      if (state.monsterTimerId) {
+        clearInterval(state.monsterTimerId);
+        state.monsterTimerId = null;
+      }
+      if (state.walkRevealTimerId) {
+        clearTimeout(state.walkRevealTimerId);
+        state.walkRevealTimerId = null;
+      }
+
+      els.reliefBanner.classList.add("hidden");
+      els.hidingStatusBanner.classList.add("hidden");
+      els.nextCustomerWrap.classList.add("hidden");
+
+      // 알바 도중 랜덤으로 배고픔 혼잣말 & 친절 점수로 간식 사 먹기 이벤트 발동
+      if (state.customerCount >= 2 && !state.justHadSnack && Math.random() < 0.42) {
+        startHungerSnackBreak();
+        return;
+      }
+      state.justHadSnack = false;
+
+      let isMonster = false;
+      if (state.consecutiveMonsters >= 2) {
+        // 연속 2번 괴물 등장 직후에는 예외 없이 무조건 일반 사람 손님!
+        isMonster = false;
+        state.consecutiveMonsters = 0;
+      } else {
+        isMonster = Math.random() < 0.45;
+        state.consecutiveMonsters = isMonster ? state.consecutiveMonsters + 1 : 0;
+      }
+
+      state.customerCount += 1;
+      updateStatsHud();
+
+      if (isMonster) {
+        startMonsterEncounter();
+      } else {
+        startHumanEncounter();
+      }
+    }
+
+    /* 알바 도중 랜덤 배고픔 혼잣말 & 친절 점수로 야식 구매 이벤트 */
+    function startHungerSnackBreak() {
+      state.justHadSnack = true;
+      state.isMonsterActive = false;
+      state.movesUsed = 0;
+      state.currentLocationIndex = 0;
+
+      applyHorrorTheme(false);
+      els.blackoutFlashOverlay.classList.add("hidden");
+      els.blackoutFlashOverlay.classList.remove("animate-blackout-flash");
+      els.horrorVignette.classList.add("hidden");
+      els.roarBanner.classList.add("hidden");
+      els.hidingStatusBanner.classList.add("hidden");
+      els.horrorTimerPill.classList.add("hidden");
+      els.playScreen.classList.remove("shake-hard", "shake-soft");
+      els.visitorStage.classList.add("hidden");
+      updateArrowButtons();
+
+      applyBackground(ASSETS.normalCounter, "📍 정면: 계산대 카운터 (야식 휴식)");
+      sound.setMode(false);
+
+      const monologue = HUNGER_MONOLOGUES[Math.floor(Math.random() * HUNGER_MONOLOGUES.length)];
+      els.speakerName.textContent = "🧑‍💼 야간 알바생 (혼잣말)";
+      els.moodTag.className = "text-xs font-extrabold text-amber-600";
+      els.moodTag.textContent = `꼬르륵… 보유 친절 점수: ${state.kindnessScore}점`;
+      els.speechText.textContent = `"${monologue}"`;
+
+      els.choicesGrid.innerHTML = "";
+      SNACK_MENU.forEach((snack, idx) => {
+        const canAfford = snack.cost === 0 || state.kindnessScore >= snack.cost;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.disabled = !canAfford;
+        btn.className = canAfford
+          ? "flex items-center justify-between gap-2 text-left bg-amber-950/90 hover:bg-amber-600 text-white border border-amber-400/50 hover:border-amber-200 rounded-2xl p-3 text-xs sm:text-sm font-semibold leading-snug shadow-md active:scale-98 transition-all cursor-pointer"
+          : "flex items-center justify-between gap-2 text-left bg-slate-800/75 text-slate-400 border border-slate-700 rounded-2xl p-3 text-xs sm:text-sm font-semibold leading-snug opacity-55 cursor-not-allowed";
+
+        btn.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <span class="shrink-0 w-6 h-6 rounded-lg bg-white/15 flex items-center justify-center text-xs font-black text-amber-300">${idx + 1}</span>
+            <span>${snack.choiceLabel}</span>
+          </div>
+          ${!canAfford ? `<span class="shrink-0 text-[11px] font-extrabold text-red-300 bg-red-950/80 px-2 py-0.5 rounded-full">점수 부족</span>` : ""}
+        `;
+
+        if (canAfford) {
+          btn.addEventListener("click", () => handleSnackPurchase(snack));
+        }
+        els.choicesGrid.appendChild(btn);
+      });
+
+      els.choicesGrid.classList.remove("hidden");
+    }
+
+    function handleSnackPurchase(snack) {
+      els.choicesGrid.classList.add("hidden");
+      if (snack.cost > 0) {
+        state.kindnessScore -= snack.cost;
+        updateStatsHud();
+        sound.playSuccessChime();
+        els.moodTag.className = "text-xs font-extrabold text-emerald-600";
+        els.moodTag.textContent = `${snack.name} 구매 완료 (-${snack.cost}점)`;
+      } else {
+        els.moodTag.className = "text-xs font-bold text-slate-500";
+        els.moodTag.textContent = "절약 모드 (0점 소모)";
+      }
+
+      els.speechText.textContent = snack.eatReply;
+      els.nextCustomerWrap.classList.remove("hidden");
+    }
+
+    /* 일반 사람 손님 응대 (1번 밝은 카운터 + 뒤에서부터 걸어 들어오는 연출 + 4지선다) */
+    function startHumanEncounter() {
+      state.isMonsterActive = false;
+      state.movesUsed = 0;
+      state.currentLocationIndex = 0;
+
+      applyHorrorTheme(false);
+      els.blackoutFlashOverlay.classList.add("hidden");
+      els.blackoutFlashOverlay.classList.remove("animate-blackout-flash");
+      els.horrorVignette.classList.add("hidden");
+      els.roarBanner.classList.add("hidden");
+      els.hidingStatusBanner.classList.add("hidden");
+      els.horrorTimerPill.classList.add("hidden");
+      els.playScreen.classList.remove("shake-hard", "shake-soft");
+      els.visitorStage.classList.remove("hidden", "opacity-30", "scale-75");
+      updateArrowButtons();
+
+      applyBackground(ASSETS.normalCounter, "📍 정면: 계산대 카운터");
+      sound.setMode(false);
+      sound.playDoorAndFootsteps();
+
+      let pool = HUMAN_SCENARIOS.filter((h) => h.key !== state.lastVisitorKey);
+      if (pool.length === 0) pool = HUMAN_SCENARIOS;
+      const customer = pool[Math.floor(Math.random() * pool.length)];
+      state.lastVisitorKey = customer.key;
+
+      // 같은 인물일 때 이전에 하지 않은 다른 대사·음식 시나리오 선택
+      if (!state.seenScenariosByChar[customer.key]) {
+        state.seenScenariosByChar[customer.key] = [];
+      }
+      const seenList = state.seenScenariosByChar[customer.key];
+      let unseenIndices = customer.scenarios
+        .map((_, idx) => idx)
+        .filter((idx) => !seenList.includes(idx));
+
+      if (unseenIndices.length === 0) {
+        const lastUsedIdx = seenList[seenList.length - 1];
+        state.seenScenariosByChar[customer.key] = [];
+        unseenIndices = customer.scenarios
+          .map((_, idx) => idx)
+          .filter((idx) => idx !== lastUsedIdx);
+      }
+
+      const chosenScenarioIdx = unseenIndices[Math.floor(Math.random() * unseenIndices.length)];
+      state.seenScenariosByChar[customer.key].push(chosenScenarioIdx);
+      const activeScenario = customer.scenarios[chosenScenarioIdx];
+
+      // 뒤에서 걸어 들어오는 애니메이션 재시작
+      els.visitorImg.classList.remove("animate-walk-in", "animate-monster-enter", "animate-monster-stalk", "animate-monster-jumpscare");
+      void els.visitorImg.offsetWidth;
+      els.visitorImg.src = customer.src;
+      els.visitorImg.classList.add("animate-walk-in");
+
+      els.choicesGrid.classList.add("hidden");
+      els.speakerName.textContent = "🚪 자동문 열림";
+      els.moodTag.textContent = "손님 입장 중…";
+      els.speechText.textContent = `${customer.name}이(가) 매장 안쪽에서 카운터로 걸어 들어오고 있습니다…`;
+
+      state.walkRevealTimerId = setTimeout(() => {
+        els.speakerName.textContent = `🧑 ${customer.name}`;
+        els.moodTag.textContent = activeScenario.mood;
+        els.speechText.textContent = `"${activeScenario.greeting}"`;
+
+        els.choicesGrid.innerHTML = "";
+        const shuffledChoices = [...activeScenario.choices].sort(() => Math.random() - 0.5);
+        shuffledChoices.forEach((choice, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "flex items-center gap-2.5 text-left bg-slate-900/90 hover:bg-blue-600 text-white border border-slate-600/60 hover:border-blue-300 rounded-2xl p-3 text-xs sm:text-sm font-semibold leading-snug shadow-md active:scale-98 transition-all cursor-pointer";
+          btn.innerHTML = `
+            <span class="shrink-0 w-6 h-6 rounded-lg bg-white/15 flex items-center justify-center text-xs font-black text-yellow-300">${idx + 1}</span>
+            <span>${choice.label}</span>
+          `;
+          btn.addEventListener("click", () => handleChoiceSelect(choice));
+          els.choicesGrid.appendChild(btn);
+        });
+
+        els.choicesGrid.classList.remove("hidden");
+      }, 1250);
+    }
+
+    function handleChoiceSelect(selectedChoice) {
+      els.choicesGrid.classList.add("hidden");
+      state.kindnessScore += selectedChoice.points;
+      updateStatsHud();
+
+      if (selectedChoice.points < 0) {
+        sound.playGrumpyBuzzer();
+        els.moodTag.className = "text-xs font-extrabold text-red-600";
+        els.moodTag.textContent = `응대 불만 (${selectedChoice.points}점)`;
+      } else {
+        sound.playSuccessChime();
+        els.moodTag.className = "text-xs font-extrabold text-emerald-600";
+        els.moodTag.textContent = `응대 완료 (+${selectedChoice.points}점)`;
+      }
+
+      els.speechText.textContent = `"${selectedChoice.reply}"`;
+      els.nextCustomerWrap.classList.remove("hidden");
+    }
+
+    /* 정체불명의 괴물 등장 (2번 어두운 카운터 + 10.0초 생존 + 화살표 최대 3회 이동) */
+    function startMonsterEncounter() {
+      state.isMonsterActive = true;
+      state.monsterTimeLeft = 10.0;
+      state.movesUsed = 0;
+      state.currentLocationIndex = 0;
+
+      applyHorrorTheme(true);
+      applyBackground(ASSETS.monsterLocations[0].src, ASSETS.monsterLocations[0].label);
+      updateArrowButtons();
+      sound.setMode(true);
+      sound.playMonsterRoar();
+      els.blackoutFlashOverlay.classList.remove("hidden", "animate-blackout-flash");
+      void els.blackoutFlashOverlay.offsetWidth;
+      els.blackoutFlashOverlay.classList.add("animate-blackout-flash");
+      els.horrorVignette.classList.remove("hidden");
+      els.choicesGrid.classList.add("hidden");
+      els.nextCustomerWrap.classList.add("hidden");
+      els.hidingStatusBanner.classList.add("hidden");
+      els.visitorStage.classList.remove("hidden", "opacity-30", "scale-75");
+
+      let pool = MONSTER_SCENARIOS.filter((m) => m.key !== state.lastVisitorKey);
+      if (pool.length === 0) pool = MONSTER_SCENARIOS;
+      const monster = pool[Math.floor(Math.random() * pool.length)];
+      state.lastVisitorKey = monster.key;
+
+      els.visitorImg.classList.remove("animate-walk-in", "animate-monster-enter", "animate-monster-stalk", "animate-monster-jumpscare");
+      void els.visitorImg.offsetWidth;
+      els.visitorImg.src = monster.src;
+      els.visitorImg.classList.add("animate-monster-enter");
+
+      els.roarBanner.textContent = monster.roar;
+      els.roarBanner.classList.remove("hidden");
+      els.speakerName.textContent = `👁️ ${monster.name}`;
+      els.moodTag.textContent = monster.mood;
+      els.speechText.textContent = `"${monster.line}" (화면 ◀ / ▶ 버튼 또는 키보드 ← / → 방향키로 최대 3번 피하세요!)`;
+
+      els.horrorTimerPill.classList.remove("hidden");
+      els.horrorTimerPill.textContent = `⚠️ 생존 남은 시간: ${state.monsterTimeLeft.toFixed(1)}초`;
+
+      state.monsterTimerId = setInterval(() => {
+        state.monsterTimeLeft = Math.max(0, state.monsterTimeLeft - 0.1);
+        els.horrorTimerPill.textContent = `⚠️ 생존 남은 시간: ${state.monsterTimeLeft.toFixed(1)}초`;
+
+        if (state.monsterTimeLeft <= 0) {
+          clearInterval(state.monsterTimerId);
+          state.monsterTimerId = null;
+
+          const finalLoc = ASSETS.monsterLocations[state.currentLocationIndex];
+          if (finalLoc.isExposedCounter) {
+            triggerGameOver();
+          } else {
+            completeMonsterSurvival();
+          }
+        }
+      }, 100);
+    }
+
+    function completeMonsterSurvival() {
+      state.isMonsterActive = false;
+      state.survivedCount += 1;
+      updateStatsHud();
+
+      applyHorrorTheme(false);
+      els.blackoutFlashOverlay.classList.add("hidden");
+      els.blackoutFlashOverlay.classList.remove("animate-blackout-flash");
+      els.horrorVignette.classList.add("hidden");
+      els.roarBanner.classList.add("hidden");
+      els.hidingStatusBanner.classList.add("hidden");
+      els.horrorTimerPill.classList.add("hidden");
+      els.playScreen.classList.remove("shake-hard", "shake-soft");
+      els.visitorStage.classList.remove("opacity-30", "scale-75");
+      els.visitorImg.classList.remove("animate-monster-enter", "animate-monster-stalk", "animate-monster-jumpscare");
+      updateArrowButtons();
+
+      applyBackground(ASSETS.normalCounter, "📍 정면: 계산대 카운터");
+      sound.setMode(false);
+      sound.playSuccessChime();
+
+      els.reliefBanner.classList.remove("hidden");
+      els.speakerName.textContent = "🏪 편의점 시스템";
+      els.moodTag.textContent = "생존 성공 (+1회)";
+      els.speechText.textContent = "휴… 무사히 넘겼다! 불이 다시 켜지고 괴물이 어둠 속으로 사라졌습니다.";
+      els.nextCustomerWrap.classList.remove("hidden");
+    }
+
+    function triggerGameOver() {
+      state.isMonsterActive = false;
+      els.horrorTimerPill.classList.add("hidden");
+      els.movesLeftPill.classList.add("hidden");
+      sound.stopLoop();
+      sound.playMonsterRoar();
+      sound.playGameOverSting();
+
+      // 붙잡히는 순간 괴물이 화면 정면으로 얼굴을 들이미는 점프스케어 연출 후 게임 오버 창 표시
+      els.playScreen.classList.add("shake-hard");
+      els.visitorStage.classList.remove("opacity-30", "scale-75");
+      els.visitorImg.classList.remove("animate-monster-enter", "animate-monster-stalk");
+      void els.visitorImg.offsetWidth;
+      els.visitorImg.classList.add("animate-monster-jumpscare");
+
+      setTimeout(() => {
+        els.playScreen.classList.remove("shake-hard", "shake-soft");
+        els.visitorImg.classList.remove("animate-monster-jumpscare");
+        els.gameoverStats.textContent = `손님 ${state.customerCount}명 · 생존 ${state.survivedCount}회 · 친절 ${state.kindnessScore}점`;
+        els.gameoverModal.classList.remove("hidden");
+      }, 580);
+    }
+
+    function resetAndStartGame() {
+      state.customerCount = 0;
+      state.survivedCount = 0;
+      state.kindnessScore = 0;
+      state.consecutiveMonsters = 0;
+      state.isMonsterActive = false;
+      state.movesUsed = 0;
+      state.currentLocationIndex = 0;
+      state.lastVisitorKey = "";
+      state.seenScenariosByChar = {};
+      state.justHadSnack = false;
+
+      updateStatsHud();
+      els.gameoverModal.classList.add("hidden");
+      els.startScreen.classList.add("hidden");
+      els.hudBar.classList.remove("hidden");
+      els.playScreen.classList.remove("hidden");
+
+      spawnNextVisitor();
+    }
+
+    /* =====================================================================
+       6. 이벤트 바인딩 & 초기화
+       ===================================================================== */
+    window.addEventListener("DOMContentLoaded", () => {
+      // 시작 화면 블러 배경 초기 설정
+      els.startBgBlur.style.backgroundImage = `url("${ASSETS.normalCounter}")`;
+
+      els.toggleUploaderBtn.addEventListener("click", () => {
+        els.uploaderPanel.classList.toggle("hidden");
+      });
+
+      els.photoFileInput.addEventListener("change", (e) => {
+        handleUserPhotoFiles(e.target.files);
+      });
+
+      els.startBtn.addEventListener("click", () => {
+        sound.init();
+        resetAndStartGame();
+      });
+
+      els.retryBtn.addEventListener("click", () => {
+        sound.init();
+        resetAndStartGame();
+      });
+
+      els.bgmToggleBtn.addEventListener("click", () => {
+        const isOn = sound.toggleBgm();
+        els.bgmToggleBtn.textContent = isOn ? "🎵 BGM 켜짐" : "🔇 BGM 끔";
+      });
+
+      els.arrowLeftBtn.addEventListener("click", () => {
+        handleMonsterEvadeMove(-1);
+      });
+
+      els.arrowRightBtn.addEventListener("click", () => {
+        handleMonsterEvadeMove(1);
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (els.playScreen.classList.contains("hidden")) return;
+        if (!els.gameoverModal.classList.contains("hidden")) return;
+
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          handleMonsterEvadeMove(-1);
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          handleMonsterEvadeMove(1);
+        } else if (["1", "2", "3", "4"].includes(e.key) && !els.choicesGrid.classList.contains("hidden")) {
+          const idx = Number(e.key) - 1;
+          const btn = els.choicesGrid.children[idx];
+          if (btn) btn.click();
+        }
+      });
+
+      els.nextCustomerBtn.addEventListener("click", () => {
+        spawnNextVisitor();
+      });
+    });
+  </script>
+</body>
+</html>
